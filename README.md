@@ -2,6 +2,8 @@
 
 Simulador de carrera política, campañas, elecciones y gestión pública.
 
+[Jugar en la web](https://franciscovillegasss.github.io/Process-political-chile/). La versión pública se compila y publica desde `main` tras superar las pruebas. Las partidas se guardan en el navegador; usa exportar/importar para moverlas entre dispositivos o desde la versión local.
+
 `npm ci` instala el proyecto. `npm run dev` abre la versión local en el puerto 3000.
 
 ## Perfil de referencia RM

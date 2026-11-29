@@ -303,6 +303,11 @@ try {
   assert.ok((await save()).career.some(event => event.title.includes('Alcaldía responde')));
   await page.locator('details').filter({ has: page.locator('#agenda-plan') }).locator('summary').click();
   await page.locator('#agenda-plan').selectOption('territory');
+  // Isolate the double-click/time-cost check from unrelated random incidents.
+  const readyForWeek = await save();
+  readyForWeek.events.active = null;
+  readyForWeek.events.lastCreated = readyForWeek.year * 52 + readyForWeek.week;
+  await load(readyForWeek);
   const oldWeek = (await save()).week;
   await page.locator('#btn-hdr-advance-1').dblclick();
   const checkpoint = await save();

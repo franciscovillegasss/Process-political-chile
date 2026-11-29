@@ -1,3 +1,5 @@
+import { openNewsroom, closeNewsroom, openNewsContext, setNewsroomAutomatic } from './features/newsroom/view.js';
+import './features/newsroom/styles.css';
 import { GAME_STATE } from './app/state.js';
 import { watchAvailability, explainElectionCalendar } from './ui/availability.js';
 import { organizeParty } from './features/party/foundation-actions.js';
@@ -35,6 +37,7 @@ import './ui/styles.css';
 import './ui/shell.css';
 
 Object.assign(window, {
+  openNewsroom, closeNewsroom, openNewsContext, setNewsroomAutomatic,
   organizeParty, performActivity,
   explainElectionCalendar: () => explainElectionCalendar(GAME_STATE),
   chooseCareerOption,

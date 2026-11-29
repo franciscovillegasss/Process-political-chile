@@ -35,7 +35,7 @@ export function validateGovernance(state) {
     ? project.office === 'senador' ? ['Senado', 'Cámara de Diputados'] : ['Cámara de Diputados', 'Senado']
     : [config?.body];
   if (project.government !== true || !config || project.office !== state.player.officeId || project.municipalId || !policy ||
-      project.issue !== policy.issue || project.name !== `${config.instrument} de ${policy.issue.toLowerCase()}` ||
+      project.issue !== policy.issue || ![`${config.instrument} de ${policy.issue.toLowerCase()}`, ...(['p51','p52'].includes(policy.id) ? [`${config.instrument}: ${policy.name}`] : [])].includes(project.name) ||
       !['proposal', 'review', 'authorized', 'executing'].includes(project.status) ||
       (project.status === 'review' && !isBicameral(project.office)) ||
       (project.status === 'executing') !== Boolean(project.due) ||

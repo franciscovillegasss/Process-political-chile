@@ -1,3 +1,5 @@
+import { publishBulletin } from '../features/newsroom/rules.js';
+import { openNewsroom } from '../features/newsroom/view.js';
 import { PACTS, allocateSeats } from '../features/elections/allocation.js';
 import { simulateAdministrations } from '../features/world/administration.js';
 import { ensureWorld, simulateWorldElections, renewWorld, chamberShares, syncPlayerOffice } from '../features/world/rules.js';
@@ -71,6 +73,14 @@ function runWeeks(weeksToAdvance) {
     weeklyCampaign(GAME_STATE);
     simulateAdministrations(GAME_STATE);
     const newEvent = advanceEvents(GAME_STATE);
+    if (newEvent) {
+      const story = GAME_STATE.events.active;
+      publishBulletin(GAME_STATE, { id: `event/${story.opened}`, kind: 'country', headline: story.title,
+        body: story.type === 'debate' ? 'La campaña abre un espacio de debate. Las candidaturas tendrán que explicar qué proponen y cómo piensan llevarlo a cabo.' : `La agenda pública incorpora una nueva preocupación en ${story.issue.toLowerCase()}. Organizaciones y autoridades esperan una respuesta.`,
+        impact: `Tienes ${story.deadline - story.opened} semanas para responder desde el panel de acontecimientos. Consulta sus opciones, costos y efectos antes de decidir.`, });
+      GAME_STATE.newsFeed.unshift({ date: `Semana ${GAME_STATE.week}, ${GAME_STATE.year}`, source: 'País en Directo', title: story.title });
+      GAME_STATE.newsFeed.length = Math.min(36, GAME_STATE.newsFeed.length);
+    }
     advanceSociety(GAME_STATE);
     advanceParty(GAME_STATE);
     advanceRivals(GAME_STATE.localElection, GAME_STATE.week, campaignClimate(GAME_STATE), GAME_STATE.year);
@@ -106,6 +116,9 @@ function runWeeks(weeksToAdvance) {
         broadcast = resolveElection();
         simulateWorldElections(GAME_STATE);
         if (broadcast) broadcast.otherResults = GAME_STATE.world.results[0]?.year === GAME_STATE.year ? GAME_STATE.world.results[0].results.slice(0, 5) : [];
+        if (!broadcast) publishBulletin(GAME_STATE, { id: `election/${GAME_STATE.year}`, kind: 'election', headline: `Chile renueva sus autoridades · elecciones ${GAME_STATE.year}`,
+          body: GAME_STATE.world.results[0]?.results.slice(0, 3).join(' · ') || 'El calendario electoral del escenario completó una nueva votación.',
+          impact: 'La composición de las autoridades y sus prioridades puede cambiar tus acuerdos. Consulta Elecciones y el directorio de Políticos.', });
         syncPlayerOffice(GAME_STATE);
         if (GAME_STATE.year % 4 === 1) {
           GAME_STATE.congress.lower = chamberShares(GAME_STATE, 'diputado') ?? GAME_STATE.congress.lower;
@@ -168,6 +181,7 @@ function advanceTurn(weeksToAdvance = 1, event) {
     if (broadcast) GAME_STATE.lastBroadcast = broadcast;
     if (GAME_STATE.profile === RM_PROFILE) localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(GAME_STATE));
     if (event?.isTrusted && broadcast) showElectionBroadcast(broadcast);
+    else if (event?.isTrusted) openNewsroom(true);
   } catch (error) {
     console.error('No se confirmó el turno', error);
     replaceState(previous);

@@ -1,0 +1,20 @@
+<dialog id="newsroom-dialog" aria-labelledby="newsroom-headline" class="news-dialog">
+  <header class="news-masthead"><strong>PAÍS <span>EN DIRECTO</span></strong><span id="newsroom-date"></span></header>
+  <div class="news-studio">
+    <!-- include: src/features/newsroom/presenter.html -->
+    <section class="news-desk">
+      <span id="newsroom-category" class="news-category"></span>
+      <h2 id="newsroom-headline"></h2>
+      <p id="newsroom-anchor" class="news-anchor-copy"></p>
+      <p id="newsroom-body"></p>
+      <div class="news-impact"><strong>Qué significa para tu partida</strong><p id="newsroom-impact"></p></div>
+    </section>
+  </div>
+  <div class="news-ticker"><strong>EN PAUTA</strong><span id="newsroom-rundown"></span></div>
+  <footer class="news-controls">
+    <label><input id="newsroom-auto" type="checkbox" onchange="window.setNewsroomAutomatic(this.checked)" /> Abrir boletines importantes automáticamente</label>
+    <button id="newsroom-action" class="action-secondary" onclick="window.openNewsContext()">Ver contexto</button>
+    <button id="newsroom-close" class="action-primary" onclick="window.closeNewsroom()">Volver a la partida</button>
+  </footer>
+  <p class="news-signoff">Clara Fuentes · «La noticia sigue; las decisiones las tomas tú». Simulación del juego.</p>
+</dialog>

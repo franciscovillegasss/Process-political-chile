@@ -62,6 +62,26 @@ Los cargos depositan una asignación semanal de juego en una reserva exclusiva d
 
 En Perfil puedes iniciar un único partido por partida, desde Independiente o separándote de otra organización. Presentarlo consume 16 h, $500.000 y 8 PP, rompe el pacto y las coaliciones y reduce influencia. Luego reúne 150 adherentes, tres redes y 25 de reconocimiento para constituirlo por 12 h, $500.000 y 5 PP. Es un trámite de juego. La nueva organización compite con lista propia, sin aporte de primaria y con desventaja organizativa hasta alcanzar 600 adherentes. La afiliación de una candidatura inscrita se conserva hasta terminar la contienda.
 
+## País en Directo y frecuencia de noticias
+
+Los hitos importantes tienen una edición de noticiero con Clara Fuentes, titular, explicación y consecuencias para la partida. Las elecciones de tu candidatura mantienen el escrutinio de 60 segundos, ahora con conducción; las elecciones sin candidatura, las leyes ejecutadas y los acontecimientos usan boletines. La información simultánea se agrupa en una edición. Puedes desactivar las aperturas automáticas en Noticias y volver a abrir boletines desde Noticiero. Cerrar el cuadro no gasta horas ni avanza semanas. Cargar otra partida cierra la emisión anterior.
+
+Los incidentes ya no aparecen cada trimestre: tienen un 3 % de probabilidad por semana elegible, con doce semanas mínimas de separación y un solo acontecimiento activo. La semilla y la semana evaluada se guardan para evitar repetir o volver a sortear una semana al cargar. Elecciones y debates mantienen su calendario; las leyes se anuncian por su ejecución, sin una tirada aleatoria. Los registros del noticiero se acotan a seis pendientes y 32 noticias vistas.
+
+El aporte de una candidatura depende del cargo al que postulas, se muestra antes de inscribirte y se distingue de la reserva que genera el cargo que ocupas:
+
+| Postulación | Aporte electoral semanal base |
+|---|---:|
+| Concejal | $350.000 |
+| CORE | $450.000 |
+| Alcaldía | $500.000 |
+| Diputación | $650.000 |
+| Gobernación | $750.000 |
+| Senaduría | $850.000 |
+| Presidencia | $1.000.000 |
+
+El eventual respaldo de un partido establecido añade $150.000 a estos montos. Los abonos no se duplican por pulsar un botón o recargar y terminan al cerrar la contienda.
+
 ## Dónde buscar un fallo
 
 | Síntoma | Empieza aquí | Prueba puntual |
@@ -78,6 +98,7 @@ En Perfil puedes iniciar un único partido por partida, desde Independiente o se
 | Mundo, autoridades, aliados o rivales | `src/features/world/` · `rules.js`, `people.js`, `administration.js`, `directory.js` y `save.js` | `node --test src/features/world/rules.test.js` |
 | Convicciones y prioridades | `src/features/programme/` | `node --test src/features/programme/rules.test.js` |
 | Facciones, respaldo interno o coaliciones | `src/features/party/` | `node --test src/features/party/rules.test.js` |
+| Noticiero, boletines y presentación | `src/features/newsroom/` · `rules.js`, `view.js`, `panel.html` y `styles.css` | `node --test src/features/newsroom/rules.test.js` |
 | Botones bloqueados, requisitos y guía | `src/ui/requirements.js`, `availability.js` y `play-guide.html` | `node --test src/ui/requirements.test.js` |
 | Asignación, reserva y actividades | `src/features/campaign/funding.js`, `activities.js` y `activity-view.js` | `node --test src/features/campaign/activities.test.js` |
 | Voto voluntario y reforma | `src/features/elections/participation.js` y `field.js` | `node --test src/features/elections/participation.test.js` |
@@ -95,6 +116,6 @@ Para investigar un aviso, busca su texto con `rg -n "texto del aviso" src` y abr
 
 - `npm run check` ejecuta las pruebas de Node y la compilación.
 - `npx playwright install chromium` instala el navegador para `npm run test:e2e`.
-- Las pruebas de navegador separan la carrera base (`e2e/career.mjs`) , los sistemas conectados (`e2e/dynamics.mjs`) y los recorridos de uso (`e2e/usability.mjs`). Incluyen tres carreras de 82 años, una con puntos de recuperación RM, los siete cargos, servicios, promesas, encuestas, recuentos, respaldo interno, coaliciones, prioridades, acontecimientos, límites de delegación y sucesión.
+- Las pruebas de navegador separan la carrera base (`e2e/career.mjs`) , los sistemas conectados (`e2e/dynamics.mjs`) los recorridos de uso (`e2e/usability.mjs`) y el noticiero (`e2e/newsroom.mjs`). Incluyen tres carreras de 82 años, una con puntos de recuperación RM, los siete cargos, servicios, promesas, encuestas, recuentos, respaldo interno, coaliciones, prioridades, acontecimientos, límites de delegación y sucesión.
 
 [Auditoría y prioridades de jugabilidad](docs/gameplay-audit.md)

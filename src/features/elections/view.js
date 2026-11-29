@@ -1,3 +1,4 @@
+import { campaignAllowance } from '../campaign/funding.js';
 import { profileAllows, profileSeats, RM_COMMUNES, RM_PROFILE, RM_DATA_VERSION } from './rm-profile.js';
 import { canEndorse } from './runoff.js';
 import { campaignClimate } from '../electorate/rules.js';
@@ -41,10 +42,17 @@ function renderLocalElection() {
   const cycle = cycleOffices(year, player.region).filter(([id]) => profileAllows(GAME_STATE.profile, player.region, id));
   const eligible = eligibleOffices(player, year);
   const select = element('election-office');
-  const previous = select.value;
+  const previous = localElection?.year === year && !localElection.result && localElection.office ? localElection.office : select.value;
   select.replaceChildren(...eligible.map(([id, office]) =>
     new Option(`${office.name} · ${GAME_STATE.profile === RM_PROFILE && id === 'core' ? RM_COMMUNES[player.commune]?.constituency : officeTerritory(office, player, CHILE_GEO)} · ${office.age}+`, id)));
   if (eligible.some(([id]) => id === previous)) select.value = previous;
+  const updateAllowance = () => {
+    const id = select.value;
+    const grant = campaignAllowance(id);
+    element('election-allowance-preview').textContent = grant ? `Al postular a ${OFFICES[id].name}: ${clp(grant)} semanales exclusivos para campaña, desde la inscripción hasta el cierre de la elección. El monto corresponde al cargo al que postulas, aunque hoy ocupes otro. El respaldo de un partido establecido puede añadir $150.000 semanales.` : 'Elige un cargo disponible para consultar su aporte semanal de campaña.';
+  };
+  select.onchange = updateAllowance;
+  updateAllowance();
   select.disabled = element('local-register').disabled = !canRegister(GAME_STATE) || !eligible.length;
   const calendar = votingWeek
     ? `Elección ${year} · inscripción semanas ${registrationWeek} a ${votingWeek - 1} (10 PP y ${clp(registrationCost())}) · escrutinio semana ${votingWeek}.

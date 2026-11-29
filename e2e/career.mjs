@@ -10,6 +10,8 @@ try {
   const url = server.resolvedUrls.local[0];
   browser = await chromium.launch({ channel: process.env.BETA_BROWSER_CHANNEL || undefined });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  // These career regressions dismiss news as a player would; newsroom.mjs verifies the broadcasts.
+  await page.addLocatorHandler(page.locator('#newsroom-dialog[open]'), async () => { await page.locator('#newsroom-close').click(); });
   page.setDefaultTimeout(15_000);
   const errors = [];
   page.on('pageerror', error => { errors.push(error.message); console.error(error.message); });

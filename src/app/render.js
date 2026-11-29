@@ -1,3 +1,4 @@
+import { renderNewsroom } from '../features/newsroom/view.js';
 import { OFFICE_ALLOWANCES } from '../features/campaign/funding.js';
 import { renderAvailability } from '../ui/availability.js';
 import { programmeIds, ensureProgramme } from '../features/programme/rules.js';
@@ -23,6 +24,7 @@ import { renderPublicOpinionTable } from '../features/electorate/opinion.js';
 import { clp, element } from '../shared/dom.js';
 
 function refreshCampaign() {
+  renderNewsroom();
   ensureProgramme(GAME_STATE.player);
   renderEvents(GAME_STATE);
   renderParty(GAME_STATE);
@@ -71,6 +73,7 @@ function renderPlayerStats() {
 }
 
 const renderAll = function() {
+  renderNewsroom();
   ensureProgramme(GAME_STATE.player);
   renderEvents(GAME_STATE);
   renderParty(GAME_STATE);

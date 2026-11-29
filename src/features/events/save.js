@@ -5,6 +5,7 @@ export function validateEvents(state) {
   const valid = event => event && ['incident', 'debate'].includes(event.type) && typeof event.title === 'string' &&
     SERVICE_ISSUES.includes(event.issue) && Number.isSafeInteger(event.opened) && event.opened <= now &&
     Number.isSafeInteger(event.deadline) && event.deadline > event.opened && event.deadline <= event.opened + 4 && typeof event.election === 'string';
+  if (!Number.isSafeInteger(state.events.seed) || state.events.seed < 0 || state.events.seed > 4294967295 || !Number.isSafeInteger(state.events.lastChecked) || state.events.lastChecked < -1 || state.events.lastChecked > now) throw new Error('Azar de acontecimientos inválido');
   if (!Number.isSafeInteger(state.events.lastCreated) || state.events.lastCreated > now ||
       (state.events.active !== null && (!valid(state.events.active) || state.events.active.deadline <= now)) ||
       state.events.history.length > 24 || !state.events.history.every(event => valid(event) &&

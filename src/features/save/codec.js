@@ -1,3 +1,4 @@
+import { validateNewsroom } from '../newsroom/rules.js';
 import { restoreElection } from './election.js';
 import { restore } from './structure.js';
 import { validateWorld } from '../world/save.js';
@@ -141,6 +142,7 @@ export function decodeSave(raw) {
   if (!Number.isSafeInteger(player.campaignReserve) || player.campaignReserve < 0 || player.campaignReserve > 50_000_000 || !Number.isSafeInteger(player.lastOfficeGrant) || player.lastOfficeGrant < -1 || player.lastOfficeGrant > now) throw new Error('Reserva electoral inválida');
   if (typeof next.electoralRules.compulsory !== 'boolean' || !Number.isSafeInteger(next.electoralRules.revision) || next.electoralRules.revision < 0 || !Number.isSafeInteger(next.electoralRules.changedAt) || next.electoralRules.changedAt < 0 || next.electoralRules.changedAt > now) throw new Error('Régimen electoral inválido');
   if (!Object.values(next.campaign.activityUses).every(stamp => Number.isSafeInteger(stamp) && stamp >= -1 && stamp <= now) || !Number.isSafeInteger(next.campaign.lastTraining) || next.campaign.lastTraining > now) throw new Error('Registro de actividades inválido');
+  validateNewsroom(next);
   validateWorld(next);
   validateEvents(next);
   validateParty(next);

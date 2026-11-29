@@ -1,3 +1,5 @@
+import { POLICIES_CATALOG } from '../character/programs.js';
+import { publishBulletin } from '../newsroom/rules.js';
 import { applyElectoralReform } from '../elections/participation.js';
 import { municipalTerms } from './municipal.js';
 import { recordLocalProject } from '../territory/rules.js';
@@ -76,6 +78,11 @@ export function completeProject(state) {
   }
   if (applyElectoralReform(state, project)) recordCareer(state, 'Reforma electoral', `Se promulgó el voto ${state.electoralRules.compulsory ? 'obligatorio' : 'voluntario'} para las elecciones del escenario.`);
   recordLocalProject(state, project);
+  if (project.government && ['diputado', 'senador', 'presidente'].includes(project.office)) publishBulletin(state, {
+    id: `law/${calendarWeek(state)}/${project.policyId}/${player.name}`, kind: 'law',
+    headline: ['p51','p52'].includes(project.policyId) ? `Reforma electoral: voto ${state.electoralRules.compulsory ? 'obligatorio' : 'voluntario'}` : `Nueva ley: ${POLICIES_CATALOG.find(policy => policy.id === project.policyId)?.name || project.name}`, body: `El expediente superó las etapas de aprobación y ejecución de ${player.currentOffice}. La decisión forma parte de tu historial de gestión.`,
+    impact: ['p51','p52'].includes(project.policyId) ? `El escenario adopta el voto ${state.electoralRules.compulsory ? 'obligatorio' : 'voluntario'}. Esta regla modifica la participación electoral.` : `${project.issue}: mejora de cobertura ${projectTerms(project).impact} puntos. El presupuesto ya se comprometió y habrá mantenimiento trimestral.`,
+  });
   mandate.completed++;
   mandate.project = null;
   mandate.hearings = 0;

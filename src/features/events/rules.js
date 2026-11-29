@@ -2,6 +2,10 @@ import { hash, clamp } from '../../shared/random.js';
 import { improveService } from '../career/public-services.js';
 import { electionWeek } from '../elections/offices.js';
 
+export const INCIDENT_CHANCE = 0.03;
+export const INCIDENT_GAP = 12;
+export const eventRoll = (state, week = state.week) => hash(`${state.events.seed}/${state.year}/${week}/${state.player.commune}`) % 10000 / 10000;
+
 const INCIDENTS = [
   { title: 'Inundaciones y conectividad interrumpida', issue: 'Medioambiente' },
   { title: 'Aumento de las listas de espera', issue: 'Salud' },
@@ -60,6 +64,7 @@ export function finishEvent(state, option, climate) {
 
 export function advanceEvents(state) {
   const now = state.year * 52 + state.week;
+  if (!state.events.seed) state.events.seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
   const active = state.events.active;
   if (active && (now >= active.deadline || (active.type === 'debate' &&
       (!state.localElection || state.localElection.result || active.election !== `${state.year}/${state.localElection.office}`)))) {
@@ -69,12 +74,14 @@ export function advanceEvents(state) {
     state.events.history.length = Math.min(24, state.events.history.length);
     state.events.active = null;
   }
-  if (state.events.active || now - state.events.lastCreated < 8) return false;
+  if (state.events.lastChecked === now) return false;
+  state.events.lastChecked = now;
+  if (state.events.active || now - state.events.lastCreated < INCIDENT_GAP) return false;
   const election = state.localElection;
   const campaign = election?.year === state.year && election.office && !election.result && !election.pendingSummary;
   const debate = campaign && [20, (election.runoffWeek || electionWeek(state.year)) - 2].includes(state.week);
-  if (!debate && state.week % 13 !== 0) return false;
-  const incident = INCIDENTS[hash(`${state.year}/${state.week}/${state.player.commune}`) % INCIDENTS.length];
+  if (!debate && eventRoll(state) >= INCIDENT_CHANCE) return false;
+  const incident = INCIDENTS[hash(`${state.events.seed}/${state.year}/${state.week}/${state.player.commune}/incident`) % INCIDENTS.length];
   state.events.active = { ...incident, type: debate ? 'debate' : 'incident', title: debate ? 'Debate de candidaturas' : incident.title,
     opened: now, deadline: now + (debate ? 2 : 4), election: debate ? `${state.year}/${election.office}` : '' };
   state.events.lastCreated = now;

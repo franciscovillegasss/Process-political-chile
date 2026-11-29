@@ -1,3 +1,4 @@
+import { resetNewsroom } from '../newsroom/view.js';
 import { GAME_STATE } from '../../app/state.js';
 import { switchMainView } from '../../ui/navigation.js';
 import { BROADCAST_MS, tallyFrame } from './broadcast-rules.js';
@@ -38,6 +39,9 @@ export function showElectionBroadcast(report) {
     const done = tick >= BROADCAST_MS;
     const count = Math.floor(progress * 100);
     element('tv-progress').value = count;
+    const leaders = [...frame].sort((a, b) => b.counted - a.counted);
+    const closeRace = leaders.length > 1 && total > 0 && (leaders[0].counted - leaders[1].counted) / total < 0.03;
+    element('tv-anchor-line').textContent = done ? 'Clara Fuentes: las cifras ya están sobre la mesa. Ahora empieza la tarea de cumplir lo prometido. Revisemos el resultado.' : paused ? 'Clara Fuentes: hacemos una pausa en la señal. Los números de esta pantalla esperan contigo.' : progress < 0.15 ? 'Clara Fuentes: buenas noches, Chile. Hay café en la mesa y muchas miradas en las urnas. ¡Comienza el conteo! Los primeros datos todavía no deciden nada.' : closeRace ? 'Clara Fuentes: la diferencia es estrecha. Aquí nadie guarda la calculadora todavía: faltan mesas por llegar.' : `Clara Fuentes: ${leaders[0]?.name ?? 'La candidatura puntera'} encabeza este parcial. Ojo: una tendencia todavía no es un resultado final.`;
     element('tv-status').textContent = done ? '100 % escrutado · resultado final'
       : `${count} % escrutado · ${number(total)} votos · ${Math.ceil((BROADCAST_MS - tick) / 1000)} s`;
     rows.replaceChildren(...frame.map(row => {
@@ -90,6 +94,7 @@ export function showElectionBroadcast(report) {
 
 
 export function resetBroadcast() {
+  resetNewsroom();
   clearInterval(activeTimer);
   element('election-tv').close();
 }

@@ -1,6 +1,6 @@
 const WEEKLY_FUNDS = {
-  concejal: 350_000, alcalde: 500_000, core: 500_000, diputado: 650_000,
-  gobernador: 750_000, senador: 750_000, presidente: 1_000_000,
+  concejal: 350_000, alcalde: 500_000, core: 450_000, diputado: 650_000,
+  gobernador: 750_000, senador: 850_000, presidente: 1_000_000,
 };
 
 export const campaignAllowance = office => WEEKLY_FUNDS[office] || 0;

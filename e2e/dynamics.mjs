@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
+import { eventRoll } from '../src/features/events/rules.js';
 import { initialState } from '../src/app/state.js';
 import { openMandate } from '../src/features/career/rules.js';
 import { ensureProgramme } from '../src/features/programme/rules.js';
@@ -12,6 +13,8 @@ try {
   await server.listen();
   browser = await chromium.launch({ channel: process.env.BETA_BROWSER_CHANNEL || undefined });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  // These career regressions dismiss news as a player would; newsroom.mjs verifies the broadcasts.
+  await page.addLocatorHandler(page.locator('#newsroom-dialog[open]'), async () => { await page.locator('#newsroom-close').click(); });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(server.resolvedUrls.local[0]);
@@ -108,6 +111,10 @@ try {
 
   const delegated = initialState();
   delegated.week = 8;
+  for (let seed = 1; seed < 100000; seed++) {
+    delegated.events.seed = seed;
+    if ([9,10,11,12].every(week => eventRoll(delegated, week) >= 0.03) && eventRoll(delegated, 13) < 0.03) break;
+  }
   delegated.player.funds = 1_000_000;
   delegated.agendaPlan = 'balanced';
   delegated.localElection = { year: 2024, office: 'concejal', pact: 'ind', support: 0, campaignFunds: 350_000, result: '' };

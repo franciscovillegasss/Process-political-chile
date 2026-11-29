@@ -1,6 +1,12 @@
         <!-- Subpanel: Finanzas -->
         <div id="campaign-panel-finance" class="hidden bg-white border border-[#A89E88] p-4 rounded shadow-2xs space-y-3">
           <h3 class="font-extrabold text-sm text-slate-900 uppercase border-b pb-2">Tesorería y Cuenta Electoral SERVEL</h3>
+          <div class="grid gap-3 sm:grid-cols-3">
+            <article class="money-card"><span>Cuenta electoral de tu candidatura</span><strong id="finance-electoral-cash"></strong><p>Recibe el aporte semanal. Se usa primero para campaña y vence al cerrar la elección.</p></article>
+            <article class="money-card"><span>Reserva acumulada por cargo</span><strong id="finance-reserve-cash"></strong><p>Se conserva entre elecciones y solo paga campaña.</p></article>
+            <article class="money-card"><span>Ahorros personales</span><strong id="finance-personal-cash"></strong><p>Ingresos de tu trabajo. Puedes aportarlos a tesorería.</p></article>
+          </div>
+          <p id="finance-grant-receipt" class="p-3 bg-blue-50 text-sm rounded" aria-live="polite"></p>
           <p id="finance-office-income" class="text-sm p-3 border border-emerald-200 bg-emerald-50 rounded"></p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="border p-3 rounded bg-stone-50">
@@ -19,8 +25,14 @@
               <span class="text-[10px] uppercase font-bold text-stone-500">Aporte Propio</span>
               <p id="personal-funds" class="text-xs"></p>
               <button onclick="window.personalContribution()" class="mt-2 w-full py-1 bg-stone-700 hover:bg-stone-800 text-white font-bold text-xs rounded cursor-pointer">
-                Inyectar Fondos Personales
+                Aportar hasta $500.000 de mis ahorros
               </button>
             </div>
           </div>
-        </div>
+        <section class="feature-panel space-y-3"><h3 class="font-bold">Vida profesional e ingresos personales</h3>
+  <p class="text-sm">El trabajo aumenta tus ahorros, no el presupuesto público. A cambio dispones de menos tiempo político.</p>
+  <div class="grid gap-3 sm:grid-cols-2"><article><p id="income-professional-quote"></p><button id="income-professional" onclick="window.earnPersonalIncome('professional')" class="action-secondary">Aceptar encargo profesional</button></article><article><p id="income-talk-quote"></p><button id="income-talk" onclick="window.earnPersonalIncome('talk')" class="action-secondary">Dar charla remunerada</button></article></div>
+  <label class="block text-sm"><input id="personal-work-contract" type="checkbox" onchange="window.setPersonalWork(this.checked)" /> Trabajo parcial automático: 8 h y $120.000 personales cada nueva semana</label>
+</section>
+<details class="feature-panel"><summary class="font-bold cursor-pointer">Registro reciente de abonos y gastos</summary><ol id="money-ledger" class="space-y-2 mt-3"></ol></details>
+</div>

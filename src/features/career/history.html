@@ -1,0 +1,9 @@
+<section class="profile-hero">
+  <p class="text-xs uppercase tracking-widest">Tu vida pública</p>
+  <h2 id="profile-hero-name"></h2><p id="profile-hero-role"></p>
+  <p id="history-counters" class="mt-3 font-bold"></p><div id="history-badges" class="flex flex-wrap gap-2 mt-3"></div>
+</section>
+<section class="feature-panel space-y-3">
+  <div class="flex flex-wrap justify-between gap-2"><h3 class="font-bold text-lg">Tus campañas, una por una</h3><label class="text-sm">Trayectoria <select id="history-person" onchange="window.renderCareer()" class="border rounded p-2"><option value="all">Todas las generaciones</option><option value="current">Personaje actual</option></select></label></div>
+  <div id="campaign-history-cards" class="grid gap-3 md:grid-cols-2"></div>
+</section>

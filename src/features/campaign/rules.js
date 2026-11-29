@@ -38,10 +38,12 @@ export const METRICS = [
 
 export function initialCampaign() {
   return {
+    adBudgets: Object.fromEntries(Object.entries(ADS).map(([key, ad]) => [key, ad.funds])),
+    adSpend: Object.fromEntries(Object.keys(ADS).map(key => [key, 0])),
     activityUses: { entrevista: -1, historia: -1, escucha: -1, asamblea: -1, movilizacion: -1, formacion: -1 }, lastTraining: -100, radio: 0, video: 0, policy: 0, digital: 0, palomas: 0, fundraising: 0, donorFatigue: 0, lastCommunity: -100, lastProgramChange: -100, lastConvictionChange: -100, rested: false, focus: -1, trained: 0, mobilized: 0, policyWeek: 0,
     contactYear: 0, contacts: { vecinos: 0, productivo: 0, civico: 0 },
     polls: [], activity: [],
-    actionUses: { puerta_a_puerta: 0, cabildo: 0, prensa: 0 },
+    actionUses: { puerta_a_puerta: 0, cabildo: 0, prensa: 0, mitin: 0 },
     endorsements: { vecinos: false, productivo: false, civico: false },
   };
 }
@@ -49,6 +51,7 @@ export function initialCampaign() {
 export function weeklyCampaign(state) {
   if (!state.campaign.fundraising) state.campaign.donorFatigue = Math.max(0, state.campaign.donorFatigue - 1);
   Object.assign(state.campaign, { radio: 0, video: 0, policy: 0, digital: 0, palomas: 0, fundraising: 0, rested: false, mobilized: 0, policyWeek: 0 });
+  for (const key of Object.keys(state.campaign.adSpend ?? {})) state.campaign.adSpend[key] = 0;
   for (const action of Object.keys(state.campaign.actionUses)) state.campaign.actionUses[action] = 0;
   const race = state.localElection;
   if (race && race.year === state.year && !race.result && !race.pendingSummary && race.motivation !== undefined) race.motivation = Math.max(15, race.motivation - 0.75);

@@ -1,3 +1,5 @@
+import { recordCampaignHistory } from '../career/campaign-history.js';
+import { recordMoney } from '../campaign/ledger.js';
 import { campaignReason, registrationReason } from '../../ui/requirements.js';
 import { countingUnits } from './counting-units.js';
 import { hash } from '../../shared/random.js';
@@ -43,7 +45,7 @@ const registerCandidate = function() {
   const id = element('election-office').value;
   const selection = eligibleOffices(player, year).find(([key]) => key === id);
   if (!selection) return warn('Selecciona un cargo disponible para tu edad y territorio.');
-  if (!pay({ ...LOCAL_REGISTRATION, funds: registrationCost() })) return;
+  if (!pay({ ...LOCAL_REGISTRATION, funds: registrationCost(), label: `Inscripción para ${OFFICES[id].name}` })) return;
   const pact = PACTS.find(list => `pact-${list.id}` === player.activePactId)?.id || 'ind';
   GAME_STATE.localElection = { year, office: id, pact, support: 0, motivation: 40, turnoutEnabled: true, partyLabel: player.partyId === 'CUSTOM' ? player.partyName : '', runoffWeek: 0, runoffRival: 0, firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '' };
   GAME_STATE.localElection.weeklyPartyGrant = GAME_STATE.party.endorsementYear === year && GAME_STATE.party.endorsementOffice === id ? 150_000 : 0;
@@ -54,7 +56,8 @@ const registerCandidate = function() {
     const { contacts, endorsements } = initialCampaign();
     Object.assign(GAME_STATE.campaign, { contacts, endorsements });
   }
-  grantCampaignWeek(GAME_STATE.localElection, GAME_STATE.week);
+  grantCampaignWeek(GAME_STATE.localElection, GAME_STATE.week, GAME_STATE);
+  recordCampaignHistory(GAME_STATE, GAME_STATE.localElection);
   recordCareer(GAME_STATE, 'Candidatura', `Inscripción para ${OFFICES[id].name}.`);
   reportCampaign('Candidatura inscrita', `Ya puedes hacer campaña para ${OFFICES[id].name}. Aporte semanal: $${campaignAllowance(id).toLocaleString('es-CL')}.`);
 };
@@ -81,6 +84,7 @@ function resolveElection() {
     };
   })() : null;
   if (!candidate?.pendingSummary && year % 4 === 1 && GAME_STATE.week === electionWeek(year)) updateCongress(climate);
+  if (candidate) recordCampaignHistory(GAME_STATE, candidate, result, electionField(candidate, player, countWeek, climate, GAME_STATE.roster));
   if (result.runoff !== undefined) {
     delete candidate.countedVotes;
     Object.assign(candidate, { pendingSummary: '', pendingWeek: 0, resolutionSeed: 0, runoffWeek: countWeek + 4, runoffRival: result.runoff, runoffSnapshot: result.snapshot, runoffEndorsements: [], firstRound: result.summary });
@@ -95,6 +99,7 @@ function resolveElection() {
     recordCareer(GAME_STATE, 'Elección pendiente', summary);
     return broadcast;
   }
+  if (candidate?.campaignFunds) recordMoney(GAME_STATE, 'campaign', -candidate.campaignFunds, 'Saldo electoral vencido al cerrar la contienda');
   GAME_STATE.localElection = { ...(candidate || { year, office: '', pact: 'ind', support: 0 }),
     pendingSummary: '', pendingWeek: 0, campaignFunds: 0, result: summary };
   if (candidate) {

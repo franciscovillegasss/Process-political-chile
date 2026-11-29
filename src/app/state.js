@@ -1,3 +1,4 @@
+import { recordMoney } from '../features/campaign/ledger.js';
 import { initialCampaign } from '../features/campaign/rules.js';
 import { newRoster } from '../features/career/rules.js';
 import { warn } from '../shared/dom.js';
@@ -6,9 +7,11 @@ const initialState = () => ({
   schemaVersion: 1,
   profile: 'classic',
   agendaPlan: 'none',
-  delegation: { spendingLimit: 200_000, reserve: 500_000, pauseEvents: true, lastReport: '' },
+  delegation: { spendingLimit: 200_000, reserve: 500_000, pauseEvents: true, lastReport: '', mode: 'fixed', ad: 'radio', adBudget: 100_000, adPolicy: 'auto', activity: 'puerta_a_puerta', every: 1, lastRun: -1, stopOnFunds: true },
   careerOptions: { successorStyle: 'territorial', goal: 'local', achieved: [] },
   metricsHistory: [],
+  finance: { sequence: 0, entries: [] },
+  campaignHistory: [],
   career: [],
   governmentResults: [],
   world: null,
@@ -50,10 +53,16 @@ const initialState = () => ({
       negotiation: 50,
       management: 55
     },
-    hours: 60,
-    maxHours: 60,
+    baseHours: 100,
+    hours: 100,
+    maxHours: 100,
     funds: 10000000,
     personalFunds: 2000000,
+    personalEarned: 0,
+    workContract: false,
+    lastProfessional: -1,
+    lastTalk: -100,
+    lastContractWeek: -1,
     campaignReserve: 0,
     lastOfficeGrant: -1,
     politicalPoints: 25,
@@ -86,7 +95,7 @@ const initialState = () => ({
 });
 let GAME_STATE = initialState();
 
-function pay({ hours = 0, funds = 0, points = 0 }) {
+function pay({ hours = 0, funds = 0, points = 0, label = 'Actividad política' }) {
   const player = GAME_STATE.player;
   if (player.hours < hours || player.funds < funds || player.politicalPoints < points) {
     const missing = [player.hours < hours ? `Te faltan ${hours - player.hours} horas. Avanza una semana o descansa.` : '', player.funds < funds ? `Te faltan $${(funds - player.funds).toLocaleString('es-CL')} de tesorería. Revisa Finanzas y los aportes semanales.` : '', player.politicalPoints < points ? `Te faltan ${points - player.politicalPoints} PP. Haz trabajo territorial.` : ''].filter(Boolean);
@@ -95,6 +104,7 @@ function pay({ hours = 0, funds = 0, points = 0 }) {
   }
   player.hours -= hours;
   player.funds -= funds;
+  if (funds) recordMoney(GAME_STATE, 'treasury', -funds, label);
   player.politicalPoints -= points;
   return true;
 }

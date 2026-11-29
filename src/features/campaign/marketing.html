@@ -1,37 +1,39 @@
-        <!-- Subpanel: Marketing -->
-        <div id="campaign-panel-marketing" class="hidden bg-white border border-[#A89E88] p-4 rounded shadow-2xs space-y-3">
-          <h3 class="font-extrabold text-sm text-slate-900 uppercase border-b pb-2">Estrategia Publicitaria & Franja</h3>
-          <p id="marketing-status" class="text-sm font-semibold" aria-live="polite"></p>
-          <p id="campaign-grant-balance" class="p-2 rounded bg-blue-50 text-sm"></p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="border p-3 rounded bg-stone-50 space-y-2">
-              <strong class="text-xs text-slate-900 block">Lanzar Campaña Digital (Meta / TikTok / YouTube)</strong>
-              <p class="text-[11px] text-stone-600">Da visibilidad a tu candidatura en redes sociales.</p>
-              <div class="text-xs font-mono">Precio base: $1.500.000 CLP | Hasta +3,5 pp de reconocimiento · +85 puntos de campaña</div>
-              <button type="button" id="marketing-digital" onclick="window.launchAdCampaign('digital')" class="disabled:opacity-50 px-4 py-1.5 bg-[#0047AB] hover:bg-[#003399] text-white font-bold text-xs rounded cursor-pointer">
-                Contratar Pauta Digital
-              </button>
-            </div>
-            <div class="border p-3 rounded bg-stone-50 space-y-2">
-              <strong class="text-xs text-slate-900 block">Palomas y Gigantografías en Vía Pública</strong>
-              <p class="text-[11px] text-stone-600">Presencia en grandes avenidas, paraderos y esquinas clave.</p>
-              <div class="text-xs font-mono">Precio base: $2.500.000 CLP | Hasta +5 pp de reconocimiento · +145 puntos de campaña</div>
-              <button type="button" id="marketing-palomas" onclick="window.launchAdCampaign('palomas')" class="disabled:opacity-50 px-4 py-1.5 bg-[#0047AB] hover:bg-[#003399] text-white font-bold text-xs rounded cursor-pointer">
-                Instalar Propaganda
-              </button>
-            </div>
-            <article class="border p-3 rounded bg-stone-50 space-y-2">
-              <h4 class="text-sm font-bold">Cuña radial</h4><p class="text-xs">$480.000 · 4 h · hasta +1,8 pp de reconocimiento</p>
-              <button id="marketing-radio" onclick="window.launchAdCampaign('radio')" class="px-2 py-1 rounded bg-blue-800 text-white text-xs disabled:opacity-50">Contratar radio</button>
-            </article>
-            <article class="border p-3 rounded bg-stone-50 space-y-2">
-              <h4 class="text-sm font-bold">Microdocumental</h4><p class="text-xs">$850.000 · 8 h · hasta +2,8 pp de reconocimiento</p>
-              <button id="marketing-video" onclick="window.launchAdCampaign('video')" class="px-2 py-1 rounded bg-blue-800 text-white text-xs disabled:opacity-50">Producir video</button>
-            </article>
-            <article class="border p-3 rounded bg-stone-50 space-y-2 md:col-span-2">
-              <h4 class="text-sm font-bold">Difundir una política pública</h4><p class="text-xs">$550.000 · 6 h · reconocimiento y énfasis según la urgencia del tema</p>
-              <label class="text-xs">Eje <select id="marketing-policy-choice" class="border rounded p-1"></select></label>
-              <button id="marketing-policy" onclick="window.launchAdCampaign('policy')" class="px-2 py-1 rounded bg-blue-800 text-white text-xs disabled:opacity-50">Financiar difusión</button>
-            </article>
-          </div>
-        </div>
+<div id="campaign-panel-marketing" class="hidden feature-panel space-y-3">
+  <div class="flex flex-wrap justify-between gap-2"><h3 class="font-bold text-lg">Publicidad con tu presupuesto</h3><button onclick="window.openCampaignSchedule()" class="action-secondary">Automatizar marketing</button></div>
+  <p id="marketing-status" class="text-sm" aria-live="polite"></p>
+  <p id="campaign-grant-balance" class="p-3 rounded bg-blue-50 text-sm whitespace-pre-line"></p>
+  <p class="text-sm">Elige cuánto invertir por anuncio. Un mismo monto llega más lejos en una elección comunal que en una presidencial. Aumentar el presupuesto mejora el alcance, con rendimientos decrecientes. Cada canal se contrata una vez por semana.</p>
+  <div class="grid gap-3 md:grid-cols-2">
+    <article class="feature-panel space-y-2">
+      <h4 class="font-bold">Pauta digital</h4>
+      <label class="block text-sm">Monto a invertir <input id="ad-budget-digital" type="number" min="10000" max="20000000" step="10000" onchange="window.setAdBudget('digital', this.value)" class="border rounded p-2 w-40" /></label>
+      <p id="ad-preview-digital" class="text-sm text-blue-900"></p>
+      <button id="marketing-digital" onclick="window.launchAdCampaign('digital')" class="action-primary">Contratar anuncio</button>
+    </article>
+    <article class="feature-panel space-y-2">
+      <h4 class="font-bold">Propaganda territorial</h4>
+      <label class="block text-sm">Monto a invertir <input id="ad-budget-palomas" type="number" min="10000" max="20000000" step="10000" onchange="window.setAdBudget('palomas', this.value)" class="border rounded p-2 w-40" /></label>
+      <p id="ad-preview-palomas" class="text-sm text-blue-900"></p>
+      <button id="marketing-palomas" onclick="window.launchAdCampaign('palomas')" class="action-primary">Contratar anuncio</button>
+    </article>
+    <article class="feature-panel space-y-2">
+      <h4 class="font-bold">Cuña radial</h4>
+      <label class="block text-sm">Monto a invertir <input id="ad-budget-radio" type="number" min="10000" max="20000000" step="10000" onchange="window.setAdBudget('radio', this.value)" class="border rounded p-2 w-40" /></label>
+      <p id="ad-preview-radio" class="text-sm text-blue-900"></p>
+      <button id="marketing-radio" onclick="window.launchAdCampaign('radio')" class="action-primary">Contratar anuncio</button>
+    </article>
+    <article class="feature-panel space-y-2">
+      <h4 class="font-bold">Microdocumental</h4>
+      <label class="block text-sm">Monto a invertir <input id="ad-budget-video" type="number" min="10000" max="20000000" step="10000" onchange="window.setAdBudget('video', this.value)" class="border rounded p-2 w-40" /></label>
+      <p id="ad-preview-video" class="text-sm text-blue-900"></p>
+      <button id="marketing-video" onclick="window.launchAdCampaign('video')" class="action-primary">Contratar anuncio</button>
+    </article>
+    <article class="feature-panel space-y-2">
+      <h4 class="font-bold">Difundir una política pública</h4>
+      <label class="block text-sm">Política <select id="marketing-policy-choice" class="border rounded p-2 max-w-full"></select></label>
+      <label class="block text-sm">Monto a invertir <input id="ad-budget-policy" type="number" min="10000" max="20000000" step="10000" onchange="window.setAdBudget('policy', this.value)" class="border rounded p-2 w-40" /></label>
+      <p id="ad-preview-policy" class="text-sm text-blue-900"></p>
+      <button id="marketing-policy" onclick="window.launchAdCampaign('policy')" class="action-primary">Contratar anuncio</button>
+    </article>
+  </div>
+</div>

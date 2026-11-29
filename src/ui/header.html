@@ -27,6 +27,7 @@
           <span id="clock-date-disp" class="font-extrabold text-slate-900">Semana 1 / 52, Enero 2024</span>
         </div>
 
+        <span id="stat-campaign-cash" class="text-xs font-bold text-emerald-800">Electoral $0</span>
         <!-- Badge de Próxima Elección -->
         <button type="button" onclick="window.explainElectionCalendar()" id="clock-election-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-blue-100 text-blue-900 border border-blue-300">
           Elecciones Municipales (Sem 44, 2024)
@@ -91,11 +92,12 @@
       <summary class="font-bold cursor-pointer">Agenda semanal <span id="agenda-next" class="font-normal"></span></summary>
       <label>Plan recurrente
         <select id="agenda-plan" onchange="window.setAgendaPlan(this.value)" class="border rounded p-1">
-          <option value="none">Manual</option>
+          <option value="none">Manual</option><option value="custom">Mi agenda de campaña</option>
           <option value="territory">Trabajo territorial (12 h cada cuatro semanas)</option>
           <option value="balanced">Campaña con pauta radial limitada</option><option value="campaign">Puerta a puerta (12 h por semana de campaña)</option>
         </select>
       </label>
+<button onclick="window.openCampaignSchedule()" class="action-secondary">Configurar actividades y marketing</button>
       <p>La delegación usa horas. El avance se detiene en hitos electorales, falta de fondos o inicio de una obra aprobada.</p>
       <div class="flex flex-wrap gap-2 mt-2 text-xs">
         <label>Gasto semanal máximo <input id="agenda-spending" type="number" min="0" max="100000000" step="10000" class="border rounded p-1 w-28"></label>

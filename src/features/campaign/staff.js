@@ -37,7 +37,7 @@ function registrationCost() {
 
 function updateStaffHours() {
   const player = GAME_STATE.player;
-  player.maxHours = 60 + staffTotals().bonusHours;
+  player.maxHours = player.baseHours + staffTotals().bonusHours;
   player.hours = Math.min(player.hours, player.maxHours);
 }
 
@@ -96,7 +96,7 @@ const renderStaffPanel = function() {
   if (pEl) pEl.textContent = `$${totalPayroll.toLocaleString('es-CL')} CLP / sem`;
 
   const hEl = document.getElementById('staff-metric-hours');
-  if (hEl) hEl.textContent = `+${totalBonusHours} hrs / sem (${60 + totalBonusHours} hrs tot)`;
+  if (hEl) hEl.textContent = `+${totalBonusHours} hrs / sem (${GAME_STATE.player.baseHours + totalBonusHours} hrs tot)`;
 
   const rEl = document.getElementById('staff-metric-recog');
   if (rEl) rEl.textContent = `+${totalBonusRecog.toFixed(1)}% / sem`;

@@ -1,3 +1,7 @@
+import { recordCampaignHistory, recoverCampaignHistory, validateCampaignHistory } from '../career/campaign-history.js';
+import { validateFinance } from '../campaign/ledger.js';
+import { validateSchedule } from '../campaign/schedule-rules.js';
+import { validAdBudget } from '../campaign/advertising.js';
 import { validateNewsroom } from '../newsroom/rules.js';
 import { restoreElection } from './election.js';
 import { restore } from './structure.js';
@@ -28,13 +32,15 @@ export function decodeSave(raw) {
   const next = restore(defaults, value);
   next.schemaVersion = 1;
   const { player } = next;
+  if (value.player.baseHours === undefined) { player.hours += 40; player.maxHours += 40; player.baseHours = 100; }
+  if (value.campaignHistory === undefined) recoverCampaignHistory(next);
   if (![CLASSIC_PROFILE, RM_PROFILE].includes(next.profile) || !profileAllows(next.profile, player.region, player.officeId) ||
-      !['none','territory','campaign','balanced'].includes(next.agendaPlan)) throw new Error('Perfil de escenario inválido');
+      !['none','territory','campaign','balanced','custom'].includes(next.agendaPlan)) throw new Error('Perfil de escenario inválido');
   const bounded = (number, min, max) => Number.isFinite(number) && number >= min && number <= max;
   if (!bounded(next.year, 1900, 9999) || !bounded(player.age, 18, 110) ||
       !bounded(player.funds, 0, Number.MAX_SAFE_INTEGER) || !bounded(player.personalFunds, 0, Number.MAX_SAFE_INTEGER) ||
       !bounded(player.politicalPoints, 0, Number.MAX_SAFE_INTEGER) || !bounded(player.hours, 0, player.maxHours) ||
-      !bounded(player.maxHours, 60, 120) || !bounded(player.approval, 0, 100) || !bounded(player.nameRecognition, 0, 100) ||
+      !bounded(player.maxHours, 60, 160) || !bounded(player.approval, 0, 100) || !bounded(player.nameRecognition, 0, 100) ||
       !(CHILE_PARTIES.some(party => party.id === player.partyId) || (player.partyId === 'CUSTOM' && next.party.custom?.registered)) || player.corePolicies.length !== 3 ||
       new Set(player.corePolicies).size !== 3 || !player.corePolicies.every(id => POLICIES_CATALOG.some(policy => policy.id === id)) ||
       !Object.values(player.attributes).every(score => bounded(score, 0, 100)) ||
@@ -51,6 +57,11 @@ export function decodeSave(raw) {
   }
   restoreElection(next);
   const race = next.localElection;
+  if (value.campaignHistory === undefined && race?.year === next.year && race.office && !race.result) {
+    const entry = recordCampaignHistory(next, race);
+    if (race.pendingSummary) { entry.status = 'pending'; entry.summary = race.pendingSummary; }
+    else if (race.runoffWeek) { entry.status = 'runoff'; entry.summary = race.firstRound; }
+  }
   if (value.localElection?.turnoutEnabled === undefined && race?.electorate && !race.result && !race.pendingSummary && !race.runoffWeek) race.turnoutEnabled = true;
   if (!next.player.officeId) {
     const legacyTitle = /^(Concejal|Alcalde|Diputado|Gobernador|Senador|Presidente)\b/.exec(next.player.currentOffice);
@@ -142,6 +153,11 @@ export function decodeSave(raw) {
   if (!Number.isSafeInteger(player.campaignReserve) || player.campaignReserve < 0 || player.campaignReserve > 50_000_000 || !Number.isSafeInteger(player.lastOfficeGrant) || player.lastOfficeGrant < -1 || player.lastOfficeGrant > now) throw new Error('Reserva electoral inválida');
   if (typeof next.electoralRules.compulsory !== 'boolean' || !Number.isSafeInteger(next.electoralRules.revision) || next.electoralRules.revision < 0 || !Number.isSafeInteger(next.electoralRules.changedAt) || next.electoralRules.changedAt < 0 || next.electoralRules.changedAt > now) throw new Error('Régimen electoral inválido');
   if (!Object.values(next.campaign.activityUses).every(stamp => Number.isSafeInteger(stamp) && stamp >= -1 && stamp <= now) || !Number.isSafeInteger(next.campaign.lastTraining) || next.campaign.lastTraining > now) throw new Error('Registro de actividades inválido');
+  if (!Number.isInteger(player.baseHours) || player.baseHours < 60 || player.baseHours > 120 || typeof player.workContract !== 'boolean' || !Number.isSafeInteger(player.personalEarned) || player.personalEarned < 0 || ![player.lastProfessional, player.lastTalk, player.lastContractWeek].every(n => Number.isSafeInteger(n) && n >= -100 && n <= now)) throw new Error('Trabajo personal inválido');
+  if (!Object.values(next.campaign.adBudgets).every(validAdBudget) || !Object.values(next.campaign.adSpend).every(n => Number.isSafeInteger(n) && n >= 0 && n <= 20_000_000)) throw new Error('Presupuesto publicitario inválido');
+  validateSchedule(next);
+  validateFinance(next);
+  validateCampaignHistory(next);
   validateNewsroom(next);
   validateWorld(next);
   validateEvents(next);

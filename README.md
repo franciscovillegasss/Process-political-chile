@@ -82,6 +82,18 @@ El aporte de una candidatura depende del cargo al que postulas, se muestra antes
 
 El eventual respaldo de un partido establecido añade $150.000 a estos montos. Los abonos no se duplican por pulsar un botón o recargar y terminan al cerrar la contienda.
 
+## Agenda de campaña, dinero visible y memoria electoral
+
+El resumen muestra el total disponible para campaña: cuenta electoral, reserva por cargo y tesorería general. Los ahorros personales se muestran aparte en Finanzas. La cabecera conserva el saldo de la cuenta electoral y Finanzas registra cada aporte y cada débito. El aporte de Alcaldía es $500.000 al inscribirte y por cada nueva semana con candidatura activa; el escrutinio cierra esa cuenta. Si la programación gasta el abono, ambos movimientos quedan visibles. El registro empieza con esta actualización y no inventa movimientos antiguos.
+
+Marketing permite elegir entre $10.000 y $20.000.000 por anuncio. La vista anticipa reconocimiento y apoyo usando la misma fórmula del pago. El alcance depende del cargo al que postulas; un monto comunal tiene menos efecto en Presidencia. Hay rendimientos decrecientes y un anuncio por canal y semana. El descuento de propaganda aumenta el alcance del presupuesto elegido, sin cambiar cuánto decides pagar.
+
+Actividades contiene una agenda personalizada con actividad, frecuencia, canal, presupuesto por anuncio, tope semanal y tesorería mínima protegida. Puedes automatizar puerta a puerta, cabildos, prensa, mitines, recaudación, entrevistas, asambleas y trabajo territorial. El plan por etapas empieza con reconocimiento, pasa a propuestas y termina en movilización. La política automática sigue la relevancia de la agenda pública. Ejecutar la programación dos veces la misma semana no repite gastos. Los planes anteriores siguen disponibles. La programación solo funciona cuando avanzas el juego o la ejecutas explícitamente.
+
+La semana base ahora tiene 100 horas. Finanzas permite encargos profesionales semanales, charlas cada cuatro semanas y trabajo parcial de 8 horas que entrega $120.000 personales por nueva semana. Estos ingresos pueden conservarse en ahorros o aportarse a la tesorería. No se financian con la cuenta electoral ni con presupuesto público.
+
+Perfil presenta campañas individuales, votos, porcentajes y resultados cuando existen datos, junto con una cronología filtrable y hitos entre generaciones. Los resultados antiguos se recuperan del texto que estaba guardado; los campos ausentes se identifican como no registrados. Los expedientes de campaña nuevos conservan aportes y gastos acumulados.
+
 ## Dónde buscar un fallo
 
 | Síntoma | Empieza aquí | Prueba puntual |
@@ -99,6 +111,10 @@ El eventual respaldo de un partido establecido añade $150.000 a estos montos. L
 | Convicciones y prioridades | `src/features/programme/` | `node --test src/features/programme/rules.test.js` |
 | Facciones, respaldo interno o coaliciones | `src/features/party/` | `node --test src/features/party/rules.test.js` |
 | Noticiero, boletines y presentación | `src/features/newsroom/` · `rules.js`, `view.js`, `panel.html` y `styles.css` | `node --test src/features/newsroom/rules.test.js` |
+| Presupuesto de anuncios y efecto por cargo | `src/features/campaign/advertising.js`, `actions.js` y `views/marketing.js` | `node --test src/features/campaign/planning.test.js` |
+| Programación de campañas | `src/app/agenda.js`, `src/features/campaign/schedule-rules.js` y `schedule.html` | `e2e/campaign-planning.mjs` |
+| Movimientos y trabajo personal | `src/features/campaign/ledger.js`, `personal-income.js`, `income-actions.js` y `finance-view.js` | `node --test src/features/campaign/planning.test.js` |
+| Memoria de postulaciones y perfil | `src/features/career/campaign-history.js`, `history-view.js` y `history.html` | `node --test src/features/career/campaign-history.test.js` |
 | Botones bloqueados, requisitos y guía | `src/ui/requirements.js`, `availability.js` y `play-guide.html` | `node --test src/ui/requirements.test.js` |
 | Asignación, reserva y actividades | `src/features/campaign/funding.js`, `activities.js` y `activity-view.js` | `node --test src/features/campaign/activities.test.js` |
 | Voto voluntario y reforma | `src/features/elections/participation.js` y `field.js` | `node --test src/features/elections/participation.test.js` |
@@ -116,6 +132,6 @@ Para investigar un aviso, busca su texto con `rg -n "texto del aviso" src` y abr
 
 - `npm run check` ejecuta las pruebas de Node y la compilación.
 - `npx playwright install chromium` instala el navegador para `npm run test:e2e`.
-- Las pruebas de navegador separan la carrera base (`e2e/career.mjs`) , los sistemas conectados (`e2e/dynamics.mjs`) los recorridos de uso (`e2e/usability.mjs`) y el noticiero (`e2e/newsroom.mjs`). Incluyen tres carreras de 82 años, una con puntos de recuperación RM, los siete cargos, servicios, promesas, encuestas, recuentos, respaldo interno, coaliciones, prioridades, acontecimientos, límites de delegación y sucesión.
+- Las pruebas de navegador separan la carrera base (`e2e/career.mjs`), los sistemas conectados (`e2e/dynamics.mjs`), los recorridos de uso (`e2e/usability.mjs`) , el noticiero (`e2e/newsroom.mjs`) y la programación con finanzas (`e2e/campaign-planning.mjs`). Incluyen tres carreras de 82 años, una con puntos de recuperación RM, los siete cargos, servicios, promesas, encuestas, recuentos, respaldo interno, coaliciones, prioridades, acontecimientos, límites de delegación y sucesión.
 
 [Auditoría y prioridades de jugabilidad](docs/gameplay-audit.md)

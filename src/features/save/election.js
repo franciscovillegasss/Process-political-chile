@@ -9,7 +9,7 @@ export function restoreElection(next) {
   const bounded = (number, min, max) => Number.isFinite(number) && number >= min && number <= max;
   if (next.localElection !== null) {
     next.localElection = restore({
-      year: 0, office: 'concejal', pact: '', support: 0, campaignFunds: 0, campaignGrantWeek: 0, runoffWeek: 0, runoffRival: 0, runoffSnapshot: null, runoffEndorsements: [], firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '', pendingSummary: '', pendingWeek: 0, resolutionSeed: 0, countedVotes: null, rivals: null, electorate: 0, weeklyPartyGrant: 0, motivation: 40, turnoutEnabled: false, partyLabel: '',
+      year: 0, office: 'concejal', pact: '', support: 0, campaignFunds: 0, campaignGrantWeek: 0, campaignReceived: 0, campaignSpent: 0, runoffWeek: 0, runoffRival: 0, runoffSnapshot: null, runoffEndorsements: [], firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '', pendingSummary: '', pendingWeek: 0, resolutionSeed: 0, countedVotes: null, rivals: null, electorate: 0, weeklyPartyGrant: 0, motivation: 40, turnoutEnabled: false, partyLabel: '',
     }, next.localElection);
     if (next.localElection.office && (!profileAllows(next.profile, player.region, next.localElection.office) || !Object.hasOwn(OFFICES, next.localElection.office))) throw new Error('Cargo inválido');
     const election = next.localElection;
@@ -42,6 +42,7 @@ export function restoreElection(next) {
         (frozen.transfers != null && (!Array.isArray(frozen.transfers) || frozen.transfers.length > 3 ||
           !frozen.transfers.every(row => Number.isInteger(row?.slot) && [0,3,6,9].includes(row.slot) &&
             ['player','rival','abstained'].every(key => Number.isSafeInteger(row[key]) && row[key] >= 0)))))) throw new Error('Transferencias del recuento inválidas');
+    if (![election.campaignReceived, election.campaignSpent].every(n => Number.isSafeInteger(n) && n >= 0)) throw new Error('Balance electoral inválido');
     if (!Number.isSafeInteger(election.campaignFunds) || election.campaignFunds < 0 ||
         !Number.isInteger(election.campaignGrantWeek) || !bounded(election.campaignGrantWeek, 0, 52) ||
         (election.result && election.campaignFunds)) throw new Error('Aporte electoral inválido');

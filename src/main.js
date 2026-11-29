@@ -1,3 +1,5 @@
+import { earnPersonalIncome, setPersonalWork } from './features/campaign/income-actions.js';
+import { openCampaignSchedule } from './ui/navigation.js';
 import { openNewsroom, closeNewsroom, openNewsContext, setNewsroomAutomatic } from './features/newsroom/view.js';
 import './features/newsroom/styles.css';
 import { GAME_STATE } from './app/state.js';
@@ -10,15 +12,15 @@ import { meetPolitician, backPolitician } from './features/world/actions.js';
 import { adoptProgramme, editProgramme } from './features/programme/actions.js';
 import { startGovernmentProject, negotiateGovernment, voteGovernment, implementGovernment, withdrawGovernment, financePublicService } from './features/career/governance.js';
 import { replayBroadcast } from './features/elections/broadcast.js';
-import { setAgendaPlan, configureAgenda } from './app/agenda.js';
+import { setAgendaPlan, configureAgenda, configureCampaignSchedule, runAgendaNow } from './app/agenda.js';
 import { renderAll } from './app/render.js';
 import { advanceTurn } from './app/turn.js';
-import { buildPoliticalCapital, commissionPoll, executeCampaignAction, fundraiseAction, launchAdCampaign, manageVolunteers, meetContact, personalContribution, performActivity, promotePolicy, restPolitician, revisePolicy } from './features/campaign/actions.js';
+import { buildPoliticalCapital, commissionPoll, executeCampaignAction, fundraiseAction, launchAdCampaign, manageVolunteers, meetContact, personalContribution, performActivity, setAdBudget, promotePolicy, restPolitician, revisePolicy } from './features/campaign/actions.js';
 import { filterStaffRole, fireStaff, hireStaff, renderStaffPanel } from './features/campaign/staff.js';
 import { renderContiguousMap } from './features/campaign/territory.js';
 import { holdHearing, manageLocalOffice, proposeProject, voteProject, withdrawMunicipal } from './features/career/mandate.js';
 import { renderNewsFeed } from './features/career/news.js';
-import { changeDomicile, initDomicile, renderProfileAttributes, retirePolitician } from './features/career/profile.js';
+import { changeDomicile, initDomicile, renderCareer, renderProfileAttributes, retirePolitician } from './features/career/profile.js';
 import { renderPoliticiansDirectory } from './features/career/roster.js';
 import { adjustAttribute, p1HandleAgeChange, p1RandomName, p1RenderFactions, p1RenderParties, p1UpdateProfessions } from './features/character/identity.js';
 import { backToPage1Identity, finishFullCharacterCreation, goToPage2Territory, openNewGameWizard } from './features/character/wizard.js';
@@ -37,6 +39,7 @@ import './ui/styles.css';
 import './ui/shell.css';
 
 Object.assign(window, {
+  earnPersonalIncome, setPersonalWork, openCampaignSchedule, configureCampaignSchedule, runAgendaNow, setAdBudget,
   openNewsroom, closeNewsroom, openNewsContext, setNewsroomAutomatic,
   organizeParty, performActivity,
   explainElectionCalendar: () => explainElectionCalendar(GAME_STATE),
@@ -91,6 +94,7 @@ Object.assign(window, {
   renderStaffPanel,
   advanceTurn,
   renderAll,
+  renderCareer,
   renderProfileAttributes,
   renderContiguousMap,
   renderPublicOpinionTable,

@@ -1,3 +1,6 @@
+import { recordCampaignHistory } from '../career/campaign-history.js';
+import { quoteAd, validAdBudget } from './advertising.js';
+import { recordMoney } from './ledger.js';
 import { ACTIVITIES, activityReason, applyActivity } from './activities.js';
 import { priorityRevision, applyPriority, programmeIds } from '../programme/rules.js';
 import { POLL_TYPES, samplePoll } from './polling.js';
@@ -17,6 +20,7 @@ import { clp, element, showToast, warn } from '../../shared/dom.js';
 
 function reportCampaign(title, detail) {
   const { campaign, week } = GAME_STATE;
+  if (GAME_STATE.localElection?.year === GAME_STATE.year && GAME_STATE.localElection.office && !GAME_STATE.localElection.result) recordCampaignHistory(GAME_STATE, GAME_STATE.localElection);
   campaign.activity.unshift({ week, title, detail });
   campaign.activity.length = Math.min(campaign.activity.length, 20);
   showToast(title, detail, 'success');
@@ -27,7 +31,7 @@ const executeCampaignAction = function(key) {
   if (!Object.hasOwn(LOCAL_ACTIONS, key)) return;
   const election = requireElection();
   const action = LOCAL_ACTIONS[key];
-  if (!election || !campaignPayment(election, action, pay, GAME_STATE.player)) return;
+  if (!election || !campaignPayment(election, { ...action, label: action.name || key }, pay, GAME_STATE.player, GAME_STATE)) return;
   const { player, campaign } = GAME_STATE;
   const policies = POLICIES_CATALOG.filter(policy => player.corePolicies.includes(policy.id));
   const issueMatch = policies.some(policy => action.issues.includes(policy.issue));
@@ -35,6 +39,10 @@ const executeCampaignAction = function(key) {
   const support = Math.round(action.support * (0.5 + player.attributes[action.attribute] / 100) *
     (issueMatch ? 1.15 : 1) * (key === 'puerta_a_puerta' ? 1 + focusBonus(GAME_STATE) / 100 : 1) / (1 + repeats * 0.38));
   election.support += support;
+  if (key === 'mitin') {
+    election.motivation = Math.min(100, (election.motivation ?? 40) + 6);
+    player.nameRecognition = Math.min(100, player.nameRecognition + 0.6);
+  }
   reportCampaign('Actividad de campaña', `+${support} puntos de campaña.${repeats ? ' La repetición de este formato reduce su efecto.' : ''}${issueMatch ? ' Incluye afinidad programática.' : ''}`);
 };
 
@@ -46,30 +54,38 @@ const fundraiseAction = function() {
   campaign.fundraising++;
   campaign.donorFatigue = Math.min(8, campaign.donorFatigue + 1);
   player.funds += raised;
+  recordMoney(GAME_STATE, 'treasury', raised, 'Cena de recaudación');
   reportCampaign('Recaudación', `+${clp(raised)} en fondos de campaña.`);
 };
 
-const launchAdCampaign = function(key) {
+const launchAdCampaign = function(key, requestedAmount, requestedPolicy) {
   if (!Object.hasOwn(ADS, key)) return;
   const election = requireElection();
   const { campaign, player } = GAME_STATE;
   if (!election) return;
   if (campaign[key]) return warn('Esta pauta ya está contratada. Se renueva la próxima semana.');
-  const ad = ADS[key];
-  const bonuses = staffTotals();
-  const funds = Math.round(ad.funds * (key === 'palomas' ? 1 - bonuses.territorialDiscount : 1));
-  const policy = key === 'policy' ? campaignClimate(GAME_STATE).policyResults.find(
-    item => item.policy.id === element('marketing-policy-choice').value) : null;
-  if (key === 'policy' && !policy) return warn('Elige uno de tus tres ejes para financiar su difusión.');
-  if (!campaignPayment(election, { hours: ad.hours, funds }, pay, GAME_STATE.player)) return;
+  const policyId = requestedPolicy || element('marketing-policy-choice').value;
+  const item = key === 'policy' ? campaignClimate(GAME_STATE).policyResults.find(item => item.policy.id === policyId) : null;
+  if (key === 'policy' && !item) return warn('Elige uno de tus tres ejes para financiar su difusión.');
+  const funds = requestedAmount ?? Number(element(`ad-budget-${key}`).value);
+  const quote = quoteAd(key, funds, election.office, staffTotals(), item ? { urgency: item.urgency, impact: messageImpact(item, player.attributes.oratory) } : null);
+  if (quote.error) return warn(quote.error);
+  if (!campaignPayment(election, { ...quote, label: item ? `Difusión: ${item.policy.name}` : ADS[key].name }, pay, player, GAME_STATE)) return;
   campaign[key] = 1;
-  const recognition = Math.min(100 - player.nameRecognition, ad.recognition + (policy?.urgency ?? 0));
+  campaign.adSpend[key] = funds;
+  const recognition = Math.min(100 - player.nameRecognition, quote.recognition);
   player.nameRecognition += recognition;
-  const support = Math.round((policy ? messageImpact(policy, player.attributes.oratory) : ad.support) * (1 + bonuses.advertisingBonus));
-  if (policy) election.messages[policy.policy.id] = Math.min(4, policy.emphasis + 1.2);
-  election.support += support;
-  reportCampaign(policy ? `Difusión: ${policy.policy.name}` : ad.name, `${clp(funds)} invertidos · +${recognition.toFixed(1)} pp de reconocimiento y +${support} puntos de campaña.`);
+  if (item) election.messages[item.policy.id] = Math.min(4, item.emphasis + quote.emphasis);
+  election.support += quote.support;
+  reportCampaign(item ? `Difusión: ${item.policy.name}` : ADS[key].name, `${clp(funds)} invertidos · +${recognition.toFixed(2)} pp de reconocimiento y +${quote.support} puntos de campaña. El alcance considera el cargo y tiene rendimientos decrecientes.`);
 };
+
+export function setAdBudget(key, value) {
+  const amount = Number(value);
+  if (!Object.hasOwn(ADS, key) || !validAdBudget(amount)) return warn('El presupuesto debe ser un número entero entre $10.000 y $20.000.000.');
+  GAME_STATE.campaign.adBudgets[key] = amount;
+  refreshCampaign();
+}
 
 const meetContact = function(id) {
   const election = requireElection();
@@ -96,7 +112,7 @@ const commissionPoll = function() {
   if (!Object.hasOwn(POLL_TYPES, type)) return;
   if (!election) return;
   if (campaign.polls.some(poll => poll?.year === year && poll.week === week)) return warn('Ya encargaste un sondeo esta semana. Vuelve la próxima.');
-  if (!campaignPayment(election, { hours: 0, funds: POLL_TYPES[type].funds }, pay, GAME_STATE.player)) return;
+  if (!campaignPayment(election, { hours: 0, funds: POLL_TYPES[type].funds }, pay, GAME_STATE.player, GAME_STATE)) return;
   const field = electionField(election, player, week, campaignClimate(GAME_STATE), GAME_STATE.roster);
   const poll = samplePoll(field, type, staffTotals().pollAccuracy);
   campaign.polls.unshift({ year, week, office: field.office.name, ...poll });
@@ -138,7 +154,7 @@ const manageVolunteers = function(action) {
   if (action === 'recruit') {
     const recruits = Math.max(0, Math.min(30, VOLUNTEER_LIMIT - volunteers));
     if (!recruits) return warn('Llegaste al límite de 500 voluntarios.');
-    if (!campaignPayment(activeElection(), { hours: 8, funds: 100_000 }, pay, GAME_STATE.player)) return;
+    if (!campaignPayment(activeElection(), { hours: 8, funds: 100_000 }, pay, GAME_STATE.player, GAME_STATE)) return;
     GAME_STATE.volunteers += recruits;
     reportCampaign('Reclutamiento', `+${recruits} voluntarios se sumaron a la brigada.`);
   } else if (action === 'train') {
@@ -187,6 +203,8 @@ const personalContribution = function() {
   if (!amount) return warn('Agotaste tus ahorros personales.');
   player.personalFunds -= amount;
   player.funds += amount;
+  recordMoney(GAME_STATE, 'personal', -amount, 'Aporte propio a tesorería');
+  recordMoney(GAME_STATE, 'treasury', amount, 'Aporte desde ahorros personales');
   reportCampaign('Aporte propio', `${clp(amount)} transferidos desde tus ahorros personales.`);
 };
 
@@ -196,7 +214,7 @@ export function performActivity(key) {
   const election = activeElection();
   const reason = activityReason(GAME_STATE, key, election);
   if (reason) return warn(reason);
-  if (!campaignPayment(election, ACTIVITIES[key], pay, GAME_STATE.player)) return;
+  if (!campaignPayment(election, ACTIVITIES[key], pay, GAME_STATE.player, GAME_STATE)) return;
   const detail = applyActivity(GAME_STATE, key, election);
   reportCampaign(ACTIVITIES[key].name, detail);
 }

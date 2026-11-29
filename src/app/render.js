@@ -32,6 +32,7 @@ function refreshCampaign() {
   renderPlayerStats();
   renderLocalElection();
   renderCampaign(GAME_STATE, activeElection());
+  renderCareer();
   renderAvailability(GAME_STATE);
 }
 
@@ -90,9 +91,9 @@ const renderAll = function() {
   renderDHondtD3Visualization();
   renderProfileAttributes();
   updateCompass('profile', programmeIds(GAME_STATE.player));
-  renderCareer();
   renderLocalElection();
   renderCampaign(GAME_STATE, activeElection());
+  renderCareer();
   renderAvailability(GAME_STATE);
   renderCountry(GAME_STATE);
 };

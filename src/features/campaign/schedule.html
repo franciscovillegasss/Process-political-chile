@@ -1,0 +1,20 @@
+<section id="campaign-schedule" class="feature-panel space-y-3">
+  <div class="flex flex-wrap justify-between items-center gap-2"><h3 class="font-bold text-lg">Tu agenda de campaña</h3><span id="campaign-stage" class="text-sm font-bold text-blue-800"></span></div>
+  <p id="campaign-stage-goal" class="text-sm"></p>
+  <progress id="campaign-road" class="w-full" max="100" value="0" aria-label="Avance de la campaña"></progress>
+  <p id="campaign-road-label" class="text-sm"></p>
+  <div class="grid gap-3 md:grid-cols-3 text-sm">
+    <label>Organización <select id="schedule-mode" class="border rounded p-2 w-full"><option value="stages">Plan por etapas</option><option value="fixed">Mi combinación fija</option></select></label>
+    <label>Actividad <select id="schedule-activity" class="border rounded p-2 w-full"><option value="none">Sin actividad</option><option value="puerta_a_puerta">Puerta a puerta</option><option value="cabildo">Cabildo vecinal</option><option value="prensa">Punto de prensa</option><option value="mitin">Mitin político</option><option value="fundraising">Cena de recaudación</option><option value="recognition">Entrevista personal</option><option value="motivation">Asamblea de simpatizantes</option><option value="community">Trabajo territorial y PP</option></select></label>
+    <label>Frecuencia de actividad <select id="schedule-every" class="border rounded p-2 w-full"><option value="1">Cada semana</option><option value="2">Cada dos semanas</option><option value="3">Cada tres semanas</option><option value="4">Cada cuatro semanas</option></select></label>
+    <label>Publicidad <select id="schedule-ad" class="border rounded p-2 w-full"><option value="none">Sin anuncio</option><option value="radio">Radio</option><option value="digital">Digital</option><option value="video">Microdocumental</option><option value="palomas">Propaganda territorial</option><option value="policy">Difusión de una política</option></select></label>
+    <label>Presupuesto por anuncio <input id="schedule-ad-budget" type="number" min="10000" max="20000000" step="10000" class="border rounded p-2 w-full" /></label>
+    <label>Política a difundir <select id="schedule-policy" class="border rounded p-2 w-full"></select></label>
+    <label>Tope total semanal <input id="schedule-total-budget" type="number" min="0" max="100000000" step="10000" class="border rounded p-2 w-full" /></label>
+    <label>Tesorería que quieres conservar <input id="schedule-treasury-floor" type="number" min="0" max="100000000" step="10000" class="border rounded p-2 w-full" /></label>
+    <label class="flex items-center gap-2"><input id="schedule-stop-funds" type="checkbox" /> Detener el avance si faltan fondos</label>
+  </div>
+  <p class="text-sm text-slate-600">El plan por etapas cambia actividad y canal según el calendario. Tu combinación fija mantiene lo elegido. Primero se realiza la actividad y luego el anuncio, si alcanza el saldo y el tope. Un eje automático sigue la agenda pública.</p>
+  <div class="flex flex-wrap gap-2"><button onclick="window.configureCampaignSchedule()" class="action-primary">Guardar y activar agenda</button><button onclick="window.runAgendaNow()" class="action-secondary">Ejecutar esta semana</button><button onclick="window.setAgendaPlan('none')" class="action-secondary">Pausar programación</button></div>
+  <p id="schedule-status" class="text-sm whitespace-pre-line" aria-live="polite"></p>
+</section>

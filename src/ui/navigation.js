@@ -55,3 +55,9 @@ document.addEventListener('click', () => {
 });
 
 export { switchMainView, openCampaignPolls, switchSubpanel, toggleSessionMenu };
+
+export function openCampaignSchedule() {
+  switchMainView('view-campaign');
+  switchSubpanel('campaign', 'events');
+  element('campaign-schedule').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}

@@ -1,10 +1,12 @@
         <!-- Subpanel: Eventos -->
         <div id="campaign-panel-events" class="hidden bg-white border border-[#A89E88] p-4 rounded shadow-2xs space-y-3">
           <h3 class="font-extrabold text-sm text-slate-900 uppercase border-b pb-2">Actividades y objetivos de campaña</h3>
+          <!-- include: src/features/campaign/schedule.html -->
           <p id="participation-status" class="rounded bg-blue-50 border border-blue-200 p-3 text-sm"></p>
           <h4 class="font-bold">Elige qué quieres conseguir</h4>
           <div id="purpose-activities" class="grid gap-3 md:grid-cols-3"></div>
           <h4 class="font-bold">Convertir propuestas en apoyo</h4>
+          <article class="feature-panel"><h4 class="font-bold">Mitin político</h4><p>16 h · $150.000 · apoyo, reconocimiento y +6 de motivación.</p><button onclick="window.executeCampaignAction('mitin')" class="action-primary">Organizar mitin</button></article>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="border border-stone-300 p-3 rounded bg-stone-50 flex flex-col justify-between">
               <div>

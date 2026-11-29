@@ -87,3 +87,15 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 #clock-election-badge { cursor: pointer; }
 #purpose-activities article { font-size: .9rem; }
 @media (max-width: 800px) { #app-row-1-statusbar { height: auto; min-height: 4rem; flex-wrap: wrap; gap: .5rem; padding: .5rem; } .play-guide summary span { display: block; margin: .3rem 0; } }
+
+.money-card { border: 1px solid #c5d8ce; background: #f0f8f3; padding: 1rem; border-radius: .65rem; display: grid; gap: .4rem; }
+.money-card span { font-size: .85rem; font-weight: 600; }.money-card strong { font-size: 1.45rem; color: #12643c; }.money-card p { font-size: .8rem; color: #445b4b; }
+.money-row { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #e2e8f0; padding: .6rem 0; font-size: .85rem; }.money-row strong { white-space: nowrap; }
+#campaign-schedule progress { accent-color: #2563a3; height: .6rem; }
+
+.profile-hero { background: linear-gradient(120deg, #17324e, #254d69); color: white; padding: 1.5rem; border-radius: .9rem; }
+.profile-hero h2 { font-size: 2rem; font-weight: 800; margin: .4rem 0; }.history-badge { font-size: .8rem; border: 1px solid #7ca4b8; padding: .3rem .6rem; border-radius: 1rem; background: #ffffff10; }
+.campaign-memory { padding: 1rem; border: 1px solid #d2dce5; border-left: 4px solid #b78c43; border-radius: .5rem; background: #fffdf8; display: grid; gap: .5rem; }.campaign-memory.is-winner { border-left-color: #21835c; background: #f4fbf7; }
+.history-entry { display: grid; gap: .35rem; padding: .8rem 1rem; border-left: 2px solid #9fb5cb; background: #f8fafc; }
+
+@media (max-width: 800px) { #app-row-1-statusbar > div:last-child { flex-wrap: wrap; max-width: 100%; } }

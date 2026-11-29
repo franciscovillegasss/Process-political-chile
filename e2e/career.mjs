@@ -308,7 +308,7 @@ try {
   const checkpoint = await save();
   assert.equal(checkpoint.week, oldWeek + 1);
   assert.equal(checkpoint.agendaPlan, 'territory');
-  assert.equal(checkpoint.player.hours, 48);
+  assert.equal(checkpoint.player.hours, checkpoint.player.maxHours - 12);
   await page.evaluate(() => localStorage.setItem('tpp_chile_clean_save', '{interrumpido'));
   await invoke('recoverGame');
   assert.equal(await text('notice-title'), 'Copia recuperada');

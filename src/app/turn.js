@@ -1,3 +1,5 @@
+import { recordMoney } from '../features/campaign/ledger.js';
+import { advancePersonalWork } from '../features/campaign/personal-income.js';
 import { publishBulletin } from '../features/newsroom/rules.js';
 import { openNewsroom } from '../features/newsroom/view.js';
 import { PACTS, allocateSeats } from '../features/elections/allocation.js';
@@ -64,9 +66,11 @@ function runWeeks(weeksToAdvance) {
       showToast('Equipo desvinculado', 'El presupuesto no alcanza para pagar la planilla.', 'warning');
     } else {
       player.funds -= payroll;
+      if (payroll) recordMoney(GAME_STATE, 'treasury', -payroll, 'Planilla semanal del equipo');
     }
     const bonuses = staffTotals();
-    player.hours = player.maxHours = 60 + bonuses.bonusHours;
+    player.hours = player.maxHours = player.baseHours + bonuses.bonusHours;
+    advancePersonalWork(GAME_STATE);
     player.nameRecognition = Math.max(8, Math.min(100, player.nameRecognition + bonuses.bonusRecogWeekly - 0.15));
     GAME_STATE.volunteers = Math.min(VOLUNTEER_LIMIT, GAME_STATE.volunteers + bonuses.bonusVolunteersWeekly);
     const previousMacro = { ...GAME_STATE.macroMetrics };
@@ -88,7 +92,7 @@ function runWeeks(weeksToAdvance) {
     if (!EXECUTIVES.includes(player.officeId) && enactGovernmentProject(GAME_STATE, calendarWeek(GAME_STATE))) {
       recordCareer(GAME_STATE, 'Ejecución', `El Ejecutivo inició ${GAME_STATE.mandate.project.name}.`);
     }
-    grantCampaignWeek(activeElection(), GAME_STATE.week);
+    grantCampaignWeek(activeElection(), GAME_STATE.week, GAME_STATE);
     const committedProject = executeCouncilAgreement(GAME_STATE, calendarWeek(GAME_STATE), recordCareer);
     if (deliverMunicipalReport(GAME_STATE, calendarWeek(GAME_STATE), recordCareer)) showToast('Informe municipal', 'Alcaldía respondió a la solicitud de fiscalización.', 'info');
     if (completeProject(GAME_STATE)) showToast('Proyecto ejecutado', 'Consulta el efecto en Cargo e Historial.', 'success');
@@ -131,7 +135,7 @@ function runWeeks(weeksToAdvance) {
             }
           }
         }
-        grantCampaignWeek(activeElection(), GAME_STATE.week);
+        grantCampaignWeek(activeElection(), GAME_STATE.week, GAME_STATE);
         if (GAME_STATE.localElection.result) showToast('Escrutinio electoral', 'El resultado está disponible en Elecciones.', 'info');
         else showToast('Segunda vuelta', GAME_STATE.localElection.firstRound, 'info');
         renderPoliticiansDirectory();
@@ -152,7 +156,7 @@ function runWeeks(weeksToAdvance) {
       announced = true;
       break;
     }
-    runAgendaPlan();
+    if (runAgendaPlan()) { announced = true; break; }
   }
 
   if (completeCareerGoal(GAME_STATE)) recordCareer(GAME_STATE, 'Objetivo', `${CAREER_GOALS[GAME_STATE.careerOptions.goal].name} completado · +10 PP.`);

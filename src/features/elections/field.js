@@ -7,6 +7,7 @@ import { PACTS } from './allocation.js';
 
 export const LOCAL_REGISTRATION = { hours: 0, funds: 1_000_000, points: 10 };
 export const LOCAL_ACTIONS = {
+  mitin: { name: 'Mitin político', hours: 16, funds: 150_000, support: 65, attribute: 'oratory', issues: ['Instituciones y derechos', 'Trabajo y transporte', 'Seguridad'] },
   puerta_a_puerta: { hours: 12, funds: 0, support: 32, attribute: 'charisma', issues: ['Vivienda y ciudad', 'Salud', 'Seguridad'] },
   cabildo: { hours: 10, funds: 200_000, support: 60, attribute: 'negotiation', issues: ['Educación', 'Medioambiente', 'Instituciones y derechos'] },
   prensa: { hours: 8, funds: 0, support: 17, attribute: 'oratory', issues: ['Economía', 'Pensiones', 'Trabajo y transporte'] },

@@ -133,7 +133,7 @@ try {
   const paused = await save();
   assert.equal(paused.week, 13);
   assert.ok(paused.events.active);
-  assert.equal(paused.player.hours, 60);
+  assert.equal(paused.player.hours, paused.player.maxHours);
   console.log('Respuesta pública con presupuesto separado, pago único y delegación con límites y pausas: OK');
 
   const retirement = initialState();

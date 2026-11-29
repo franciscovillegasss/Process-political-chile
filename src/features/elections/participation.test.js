@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { decodeSave } from '../save/codec.js';
 import { initialState } from '../../app/state.js';
 import { electionField } from './field.js';
 import { applyElectoralReform } from './participation.js';
@@ -39,4 +40,19 @@ test('only an executed presidential reform with both chamber approvals changes t
   reversal.office = 'presidente';
   assert.equal(applyElectoralReform(state, reversal), true);
   assert.equal(state.electoralRules.compulsory, false);
+});
+
+test('old active finite first rounds migrate while completed and runoff ballots keep their original model', () => {
+  const state = initialState();
+  state.week = 12;
+  state.localElection = { year: 2024, office: 'alcalde', pact: 'ind', support: 100, electorate: 20000, result: '' };
+  assert.equal(decodeSave(JSON.stringify(state)).localElection.turnoutEnabled, true);
+  state.localElection.result = 'Resultado histórico';
+  assert.equal(decodeSave(JSON.stringify(state)).localElection.turnoutEnabled, false);
+  delete state.localElection.result;
+  state.localElection.office = 'gobernador';
+  state.localElection.runoffWeek = 48;
+  state.localElection.runoffRival = 0;
+  state.week = 45;
+  assert.equal(decodeSave(JSON.stringify(state)).localElection.turnoutEnabled, false);
 });

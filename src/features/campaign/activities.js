@@ -20,6 +20,7 @@ export function activityReason(state, key, election) {
   if (!action) return 'Elige una actividad disponible.';
   if (state.localElection?.pendingSummary) return 'Confirma el recuento electoral antes de iniciar otra actividad.';
   if (action.motivation && !election) return 'Inscribe una candidatura para motivar a tu electorado.';
+  if (action.motivation && !election.turnoutEnabled) return 'Esta candidatura conserva el conteo anterior. La motivación estará disponible en la siguiente inscripción; puedes seguir haciendo campaña con las demás actividades.';
   if ((state.campaign.activityUses?.[key] ?? -1) === state.year * 52 + state.week) return 'Ya realizaste esta actividad. Vuelve la próxima semana.';
   if (key === 'movilizacion' && state.volunteers < 20) return 'Recluta al menos 20 voluntarios en Campaña → Voluntarios.';
   if (key === 'formacion' && state.year * 52 + state.week - (state.campaign.lastTraining ?? -100) < 4) return 'El taller vuelve a estar disponible cuatro semanas después del anterior.';

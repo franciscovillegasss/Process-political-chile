@@ -53,7 +53,7 @@ test('recognition, motivation and development target separate incentives and coo
   assert.equal(state.player.nameRecognition, 26.8);
   assert.match(activityReason(state, 'entrevista', null), /próxima semana/);
   assert.match(activityReason(state, 'asamblea', null), /candidatura/);
-  const race = { support: 0, motivation: 40 };
+  const race = { support: 0, motivation: 40, turnoutEnabled: true };
   const before = state.player.nameRecognition;
   applyActivity(state, 'movilizacion', race);
   assert.equal(race.support, 0);

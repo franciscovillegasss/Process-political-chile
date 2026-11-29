@@ -10,5 +10,5 @@ export function renderActivities(state, election) {
       label: 'Realizar actividad', disabled: Boolean(reason), reason, run: () => window.performActivity(key),
     });
   }));
-  element('participation-status').textContent = `Voto ${state.electoralRules.compulsory ? 'obligatorio' : 'voluntario'} en el escenario. ${election ? 'Motivación de tus votantes: ' + (election.motivation ?? 40).toFixed(1) + '/100. Se desgasta 0,75 por semana. ' : ''}El reconocimiento no garantiza apoyo y el apoyo no garantiza participación. La motivación pesa más con voto voluntario.`;
+  element('participation-status').textContent = `Voto ${state.electoralRules.compulsory ? 'obligatorio' : 'voluntario'} en el escenario. ${election?.turnoutEnabled ? 'Motivación de tus votantes: ' + (election.motivation ?? 40).toFixed(1) + '/100. Se desgasta 0,75 por semana. ' : election ? 'Esta candidatura mantiene el conteo anterior; la motivación estará disponible en la próxima inscripción. ' : ''}El reconocimiento no garantiza apoyo y el apoyo no garantiza participación. La motivación pesa más con voto voluntario.`;
 }

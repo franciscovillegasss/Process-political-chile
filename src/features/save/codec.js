@@ -49,6 +49,8 @@ export function decodeSave(raw) {
     throw new Error('Historial inválido');
   }
   restoreElection(next);
+  const race = next.localElection;
+  if (value.localElection?.turnoutEnabled === undefined && race?.electorate && !race.result && !race.pendingSummary && !race.runoffWeek) race.turnoutEnabled = true;
   if (!next.player.officeId) {
     const legacyTitle = /^(Concejal|Alcalde|Diputado|Gobernador|Senador|Presidente)\b/.exec(next.player.currentOffice);
     next.player.officeId = legacyTitle?.[1].toLowerCase() || '';

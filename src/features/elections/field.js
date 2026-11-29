@@ -1,3 +1,4 @@
+import { participation } from './participation.js';
 import { syntheticParty } from './ballot.js';
 import { firstRoundSnapshot, transferRunoff } from './runoff.js';
 import { tieOrder } from './ties.js';
@@ -33,20 +34,22 @@ export function electionField(election, player, week = 8, climate, roster) {
       subpact: `subpacto-${index}-${rank < 2 ? 1 : 2}`,
       name: actor?.name || roster?.[index * 3 + rank]?.name || RIVAL_NAMES[index][rank],
       list: pact.name,
-      votes: Math.round((base * office.scale + (actor ? actor.support : growth * (4 - index + rank)) + Math.min(200, (actor?.victories ?? roster?.[index * 3 + rank]?.victories ?? 0) * 18)) * (climate?.rivalFactors[index] ?? 1)),
+      votes: Math.round((base * office.scale + (actor ? actor.support : growth * (4 - index + rank)) + Math.min(200, (actor?.victories ?? roster?.[index * 3 + rank]?.victories ?? 0) * 18)) * (climate?.rivalFactors?.[index] ?? 1)),
     }); });
     return { ...pact, candidates };
   });
+  const turnout = participation(election, player, climate);
   if (election.electorate) {
-    const playerEntry = { votes };
+    const playerEntry = { votes: votes * turnout.playerFactor };
+    for (const rival of lists.flatMap(list => list.candidates)) rival.votes *= turnout.rivalFactor(rival.slot);
     const entries = [playerEntry, ...lists.flatMap(list => list.candidates)];
     const total = entries.reduce((sum, entry) => sum + entry.votes, 0);
     const remainders = entries.map((entry, order) => {
-      const exact = entry.votes / total * election.electorate;
+      const exact = entry.votes / total * Math.floor(election.electorate * turnout.rate);
       entry.votes = Math.floor(exact);
       return { entry, remainder: exact - entry.votes, order };
     }).sort((a, b) => b.remainder - a.remainder || a.order - b.order);
-    const left = election.electorate - entries.reduce((sum, entry) => sum + entry.votes, 0);
+    const left = Math.floor(election.electorate * turnout.rate) - entries.reduce((sum, entry) => sum + entry.votes, 0);
     for (let index = 0; index < left; index++) remainders[index].entry.votes++;
     votes = playerEntry.votes;
   }
@@ -74,7 +77,7 @@ export function electionField(election, player, week = 8, climate, roster) {
       total: playerTotal + rivalTotal, transfers, snapshot, newPlayerVotes, newRivalVotes,
       eliminated: allRivals.filter(rival => rival.slot !== finalist.slot) });
   }
-  return countedField(election, { office, votes, lists, rivals: allRivals, total: votes + allRivals.reduce((sum, rival) => sum + rival.votes, 0) });
+  return countedField(election, { office, votes, lists, participationRate: turnout.rate, eligible: election.electorate, rivals: allRivals, total: votes + allRivals.reduce((sum, rival) => sum + rival.votes, 0) });
 }
 
 function countedField(election, field) {

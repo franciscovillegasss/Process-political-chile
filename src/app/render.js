@@ -1,3 +1,5 @@
+import { OFFICE_ALLOWANCES } from '../features/campaign/funding.js';
+import { renderAvailability } from '../ui/availability.js';
 import { programmeIds, ensureProgramme } from '../features/programme/rules.js';
 import { renderEvents } from '../features/events/view.js';
 import { renderParty } from '../features/party/view.js';
@@ -28,12 +30,13 @@ function refreshCampaign() {
   renderPlayerStats();
   renderLocalElection();
   renderCampaign(GAME_STATE, activeElection());
+  renderAvailability(GAME_STATE);
 }
 
 function renderPlayerStats() {
   renderAgenda();
   document.getElementById('stat-player-name').textContent = `${GAME_STATE.player.name || 'Sin Nombre'} (${GAME_STATE.player.age} años)`;
-  document.getElementById('stat-player-party').textContent = GAME_STATE.player.partyId;
+  document.getElementById('stat-player-party').textContent = GAME_STATE.player.partyId === 'CUSTOM' ? GAME_STATE.party.custom.acronym : GAME_STATE.player.partyId;
   document.getElementById('stat-player-office').textContent = GAME_STATE.player.currentOffice;
   document.getElementById('stat-pp').textContent = `${GAME_STATE.player.politicalPoints} PP`;
   document.getElementById('clock-date-disp').textContent = `Semana ${GAME_STATE.week} / 52, ${GAME_STATE.month} ${GAME_STATE.year}`;
@@ -62,6 +65,7 @@ function renderPlayerStats() {
   element('donor-outlook').textContent = `Próxima cena: ${clp(fundraisingYield(GAME_STATE, staffTotals().fundraisingBonus))} · fatiga ${GAME_STATE.campaign.donorFatigue}/8`;
   element('personal-funds').textContent = `Ahorros: ${clp(player.personalFunds)}`;
   element('stat-approval').textContent = element('office-approval-disp').textContent = `${player.approval.toFixed(1)}%`;
+  if (element('office-income')) element('office-income').textContent = `Asignación política: ${clp(OFFICE_ALLOWANCES[player.officeId] ?? 0)} por semana · reserva de campaña ${clp(player.campaignReserve ?? 0)}. Se abona al avanzar el turno.`;
   element('office-title-disp').textContent = player.currentOffice;
   element('office-status-subtitle').textContent = player.officeEndYear ? `Próxima renovación: ${player.officeEndYear}` : '';
 }
@@ -86,6 +90,7 @@ const renderAll = function() {
   renderCareer();
   renderLocalElection();
   renderCampaign(GAME_STATE, activeElection());
+  renderAvailability(GAME_STATE);
   renderCountry(GAME_STATE);
 };
 

@@ -27,6 +27,7 @@ function renderRunoff() {
     const button = document.createElement('button');
     button.className = 'mr-2 mb-2 rounded border bg-stone-100 px-2 py-1 text-xs disabled:opacity-50';
     button.disabled = endorsed || !possible;
+    button.dataset.unavailable = endorsed ? 'Esta candidatura ya confirmó su respaldo.' : !possible ? 'La distancia programática impide este acuerdo de segunda vuelta.' : '';
     button.textContent = `${candidate.name} · ${endorsed ? 'Respaldo confirmado' : possible ? 'Solicitar respaldo (8 h)' : 'Afinidad insuficiente'}`;
     button.onclick = () => seekRunoffEndorsement(candidate.slot);
     panel.append(button);

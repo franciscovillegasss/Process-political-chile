@@ -17,8 +17,10 @@ export const usesMunicipalCircuit = state => state.profile === RM_PROFILE &&
 
 export function startGovernmentProject() {
   const { mandate, player } = GAME_STATE;
-  const policy = POLICIES_CATALOG.find(item => item.id === element('gov-policy').value && programmeIds(player).includes(item.id));
+  const policy = POLICIES_CATALOG.find(item => item.id === element('gov-policy').value && (programmeIds(player).includes(item.id) || (player.officeId === 'presidente' && ['p51','p52'].includes(item.id))));
+  if (policy && ['p51','p52'].includes(policy.id) && player.officeId !== 'presidente') return warn('La reforma del régimen de voto requiere impulsar el mensaje desde Presidencia.');
   if (!mandate || mandate.project || !policy || usesMunicipalCircuit(GAME_STATE)) return warn('Necesitas un expediente libre y un eje de tu programa.');
+  if (['p51','p52'].includes(policy.id) && GAME_STATE.electoralRules.compulsory === (policy.id === 'p51')) return warn('Ese régimen de voto ya está vigente. Elige la alternativa para proponer un cambio.');
   const project = newGovernmentProject(GAME_STATE, policy);
   if (mandate.budget < projectTerms(project).cost) return warn('El saldo público no alcanza para esta propuesta.');
   if (!pay({ hours: mandate.prepared ? 6 : 10, points: 3 })) return;
@@ -79,7 +81,7 @@ export function voteGovernment() {
 
 export function implementGovernment() {
   const project = GAME_STATE.mandate?.project;
-  if (!project?.government || project.status !== 'authorized' || !EXECUTIVES.includes(GAME_STATE.player.officeId)) return;
+  if (!project?.government || project.status !== 'authorized' || !EXECUTIVES.includes(GAME_STATE.player.officeId)) return warn('Aprueba el proyecto y ocupa un cargo ejecutivo para iniciar su ejecución.');
   if (GAME_STATE.mandate.budget < projectTerms(project).cost) return warn('Reserva fondos suficientes antes de ejecutar.');
   if (!pay({ hours: 8 })) return;
   enactGovernmentProject(GAME_STATE, calendarWeek(GAME_STATE));
@@ -89,7 +91,7 @@ export function implementGovernment() {
 
 export function withdrawGovernment() {
   const project = GAME_STATE.mandate?.project;
-  if (!project?.government || !['proposal', 'review'].includes(project.status)) return;
+  if (!project?.government || !['proposal', 'review'].includes(project.status)) return warn('Solo puedes retirar un expediente que siga en debate.');
   updatePromises(GAME_STATE, project, 'pending');
   GAME_STATE.mandate.project = null;
   recordCareer(GAME_STATE, 'Proyecto', `Retiró ${project.name} antes de comprometer recursos.`);
@@ -144,7 +146,10 @@ export function renderGovernance() {
   element('gov-fund-service').disabled = availablePublicBudget(GAME_STATE) < SERVICE_COST;
   element('gov-fund-service').title = 'Los recursos autorizados para un proyecto quedan reservados para su ejecución.';
   if (!modern) return;
-  fillSelect('gov-policy', POLICIES_CATALOG.filter(policy => programmeIds(player).includes(policy.id))
+  const stateRuleDiffers = id => GAME_STATE.electoralRules.compulsory !== (id === 'p51');
+  element('electoral-reform-guide').classList.toggle('hidden', player.officeId !== 'presidente');
+  element('electoral-reform-guide').textContent = `Voto ${GAME_STATE.electoralRules.compulsory ? 'obligatorio' : 'voluntario'} en el escenario. Puedes cambiarlo seleccionando la reforma electoral en este despacho: exige mayoría en ambas cámaras, presupuesto y ejecución. La motivación pesa menos con voto obligatorio.`;
+  fillSelect('gov-policy', POLICIES_CATALOG.filter(policy => (programmeIds(player).includes(policy.id) || (player.officeId === 'presidente' && ['p51','p52'].includes(policy.id))) && (!['p51','p52'].includes(policy.id) || (player.officeId === 'presidente' && stateRuleDiffers(policy.id))))
     .map(policy => [policy.id, policy.name]));
   fillSelect('gov-bloc', GOVERNMENT_BLOCS.map(bloc => [bloc.id,
     `${bloc.name} · ${bloc.concession} · +${clp(bloc.surcharge)} · +${bloc.delay} sem.`]));

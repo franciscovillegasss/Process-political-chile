@@ -72,3 +72,18 @@
       #game-notice[data-type="success"] { background: #065f46; }
       #game-notice[data-type="warning"] { background: #92400e; }
       #game-notice[data-type="error"] { background: #9f1239; }
+
+/* Shared feedback for controls whose prerequisites are not yet met. */
+.unavailable-reason { display: block; flex-basis: 100%; max-width: 42rem; margin: .35rem 0 .6rem; padding: .4rem .6rem; border-left: 3px solid #b7791f; background: #fff8e6; color: #704b12; font-size: .8rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+button:disabled { cursor: not-allowed; opacity: .65; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #3b82f6; outline-offset: 3px; }
+.play-guide { padding: .75rem 1rem; border: 1px solid #bed0e8; border-radius: .6rem; background: #eef5ff; color: #183457; }
+.play-guide summary { cursor: pointer; font-size: .9rem; }
+.play-guide summary span { margin-left: .5rem; font-weight: 400; }
+.feature-panel { padding: 1rem; margin: .8rem 0; border: 1px solid #cbd5e1; border-radius: .65rem; background: white; }
+.action-primary, .action-secondary { padding: .6rem .85rem; border-radius: .4rem; font-size: .875rem; font-weight: 600; }
+.action-primary { background: #174785; color: white; }
+.action-secondary { background: #eef2f8; color: #17304f; border: 1px solid #bdcbdc; }
+#clock-election-badge { cursor: pointer; }
+#purpose-activities article { font-size: .9rem; }
+@media (max-width: 800px) { #app-row-1-statusbar { height: auto; min-height: 4rem; flex-wrap: wrap; gap: .5rem; padding: .5rem; } .play-guide summary span { display: block; margin: .3rem 0; } }

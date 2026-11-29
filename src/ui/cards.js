@@ -14,6 +14,7 @@ export function card(title, detail, action) {
     button.className = 'px-2 py-1 bg-blue-800 text-white rounded disabled:opacity-50';
     button.textContent = action.label;
     button.disabled = action.disabled;
+    if (action.reason) button.dataset.unavailable = action.reason;
     button.onclick = action.run;
     node.append(button);
   }

@@ -16,6 +16,7 @@ export function renderProgramme(state) {
     button.className = 'border rounded px-2 disabled:opacity-50';
     button.textContent = 'Retirar';
     button.disabled = state.player.corePolicies.includes(id);
+    button.dataset.unavailable = button.disabled ? 'Es una de tus tres prioridades. Sustitúyela antes de retirarla del programa.' : '';
     button.onclick = () => window.editProgramme(id, true);
     row.append(label, button);
     return row;

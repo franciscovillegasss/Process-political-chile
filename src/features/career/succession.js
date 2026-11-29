@@ -19,6 +19,7 @@ export function successorPreview(state, style = state.careerOptions.successorSty
   return { style, name: config.name, relations: config.relations, recognition: Math.max(8, Math.round(state.player.nameRecognition * config.recognition)),
     volunteers: clamp(Math.floor(state.volunteers * config.volunteers), 30, 500),
     funds: Math.round(3_000_000 + state.player.funds * config.money),
+    campaignReserve: Math.round((state.player.campaignReserve ?? 0) * config.money),
     influence: Math.round(state.party.influence * config.influence), attributes: { ...config.attributes },
     policies: policies.slice(0, 3).map(policy => policy.id) };
 }

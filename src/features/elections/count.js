@@ -8,6 +8,7 @@ import { allocateSeats } from './allocation.js';
 export function countElection(election, player, seats, week, climate, roster, stageRunoff = false) {
   const field = electionField(election, player, week, climate, roster);
   const { office, votes: candidateVotes, lists, rivals } = field;
+  const turnoutDetail = election.turnoutEnabled && election.electorate ? `Participación estimada: ${field.total.toLocaleString('es-CL')} de ${election.electorate.toLocaleString('es-CL')} electores (${(field.total / election.electorate * 100).toFixed(1)} %).` : '';
   const officialProfile = election.profile === RM_PROFILE;
   const pending = reason => ({ won: false, pending: true, summary: `Resultado pendiente · ${reason}.` });
   if (officialProfile && field.total === 0) return pending('No hay votos válidos');
@@ -24,18 +25,20 @@ export function countElection(election, player, seats, week, climate, roster, st
       return { won, summary: [
         `${won ? 'Candidatura electa' : 'Candidatura no electa'} · ${office.name}. Segunda vuelta: ${candidateVotes} votos frente a ${rival.votes} de ${rival.name}.`,
         `Votos de primera vuelta: ${field.snapshot.votes} tuyos. Apoyo nuevo: ${field.newPlayerVotes} para ti y ${field.newRivalVotes} para tu rival.`,
-        ...detail,
+        ...detail, turnoutDetail,
       ].join('\n') };
     }
     const leaders = [candidateVotes, ...rivals.map(rival => rival.votes)].sort((a, b) => b - a);
     if (officialProfile && !election.resolutionSeed && (leaders[0] === leaders[1] ||
         (office.threshold && leaders[0] / field.total < office.threshold && leaders[1] === leaders[2]))) return pending('Empate que puede cambiar el resultado, requiere resolución');
-    return countExecutive(office, candidateVotes, rivals, stageRunoff, climate?.position, election.resolutionSeed);
+    const result = countExecutive(office, candidateVotes, rivals, stageRunoff, climate?.position, election.resolutionSeed);
+    if (turnoutDetail) result.summary += `\n${turnoutDetail}`;
+    return result;
   }
 
   let ownList = lists.find(list => list.id === election.pact);
   if (!ownList) {
-    ownList = { id: 'ind', name: 'Independiente fuera de pacto', candidates: [] };
+    ownList = { id: 'ind', name: election.partyLabel || 'Independiente fuera de pacto', candidates: [] };
     lists.push(ownList);
   }
   if (officialProfile) {
@@ -51,6 +54,7 @@ export function countElection(election, player, seats, week, climate, roster, st
     const won = result.elected.includes('player');
     return { won, elected: result.elected, summary: [
       `${won ? 'Candidatura electa' : 'Candidatura no electa'} · ${office.name} · ${seats || office.seats} cupos.`,
+      turnoutDetail,
       `Votos personales: ${candidateVotes}. Lista: ${ownList.name}.`,
       ...result.trace.filter(row => row.level === 'Papeleta' || row.level === `Papeleta/${ownList.id}`)
         .map(row => `${row.level} · ${row.id}: ${row.votes} votos · ${row.seats} cupos`),
@@ -78,7 +82,7 @@ export function countElection(election, player, seats, week, climate, roster, st
       won ? `Candidatura electa · ${office.name}.` : `Candidatura no electa · ${office.name}.`,
       `${ownList.name} · ${candidateVotes.toLocaleString('es-CL')} votos personales · puesto ${rank} de la lista.`,
       ...lists.map(list => `${list.name}: ${list.votes.toLocaleString('es-CL')} votos, ${list.seats} escaños.`),
-      reason,
+      reason, turnoutDetail,
     ].join('\n'),
   };
 }

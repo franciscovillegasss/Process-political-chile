@@ -38,7 +38,7 @@ export const METRICS = [
 
 export function initialCampaign() {
   return {
-    radio: 0, video: 0, policy: 0, digital: 0, palomas: 0, fundraising: 0, donorFatigue: 0, lastCommunity: -100, lastProgramChange: -100, lastConvictionChange: -100, rested: false, focus: -1, trained: 0, mobilized: 0, policyWeek: 0,
+    activityUses: { entrevista: -1, historia: -1, escucha: -1, asamblea: -1, movilizacion: -1, formacion: -1 }, lastTraining: -100, radio: 0, video: 0, policy: 0, digital: 0, palomas: 0, fundraising: 0, donorFatigue: 0, lastCommunity: -100, lastProgramChange: -100, lastConvictionChange: -100, rested: false, focus: -1, trained: 0, mobilized: 0, policyWeek: 0,
     contactYear: 0, contacts: { vecinos: 0, productivo: 0, civico: 0 },
     polls: [], activity: [],
     actionUses: { puerta_a_puerta: 0, cabildo: 0, prensa: 0 },
@@ -50,6 +50,8 @@ export function weeklyCampaign(state) {
   if (!state.campaign.fundraising) state.campaign.donorFatigue = Math.max(0, state.campaign.donorFatigue - 1);
   Object.assign(state.campaign, { radio: 0, video: 0, policy: 0, digital: 0, palomas: 0, fundraising: 0, rested: false, mobilized: 0, policyWeek: 0 });
   for (const action of Object.keys(state.campaign.actionUses)) state.campaign.actionUses[action] = 0;
+  const race = state.localElection;
+  if (race && race.year === state.year && !race.result && !race.pendingSummary && race.motivation !== undefined) race.motivation = Math.max(15, race.motivation - 0.75);
   if (state.week % 4 !== 0) return;
   const wave = [0.6, 0.25, -0.2, -0.55, -0.3, 0.1][(state.year * 13 + state.week / 4) % 6] ?? 0;
   const agenda = publicAgenda(state);

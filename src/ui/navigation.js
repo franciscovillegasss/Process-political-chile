@@ -34,6 +34,7 @@ const openCampaignPolls = function() {
 };
 
 const switchSubpanel = function(view, key, button) {
+  button ??= [...document.querySelectorAll(`#subtabs-${view} .subfolder-tab`)].find(tab => tab.getAttribute('onclick')?.includes(`'${key}'`));
   document.querySelectorAll(`#subtabs-${view} .subfolder-tab`).forEach(tab => {
     tab.classList.toggle('active', tab === button);
   });

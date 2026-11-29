@@ -1,3 +1,4 @@
+import { campaignReason, registrationReason } from '../../ui/requirements.js';
 import { countingUnits } from './counting-units.js';
 import { hash } from '../../shared/random.js';
 import { electionRivals, recordPlayerElection } from '../world/rules.js';
@@ -23,7 +24,7 @@ function activeElection() {
 
 function requireElection() {
   const election = activeElection();
-  if (!election) warn('Inscribe una candidatura en Elecciones para usar esta acción.');
+  if (!election) warn(campaignReason(GAME_STATE));
   return election;
 }
 
@@ -38,13 +39,13 @@ function eligibleOffices(player, year) {
 
 const registerCandidate = function() {
   const { year, player } = GAME_STATE;
-  if (!canRegister(GAME_STATE)) return warn('La inscripción no está abierta o ya tienes una candidatura.');
+  if (!canRegister(GAME_STATE)) return warn(registrationReason(GAME_STATE));
   const id = element('election-office').value;
   const selection = eligibleOffices(player, year).find(([key]) => key === id);
   if (!selection) return warn('Selecciona un cargo disponible para tu edad y territorio.');
   if (!pay({ ...LOCAL_REGISTRATION, funds: registrationCost() })) return;
   const pact = PACTS.find(list => `pact-${list.id}` === player.activePactId)?.id || 'ind';
-  GAME_STATE.localElection = { year, office: id, pact, support: 0, runoffWeek: 0, runoffRival: 0, firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '' };
+  GAME_STATE.localElection = { year, office: id, pact, support: 0, motivation: 40, turnoutEnabled: true, partyLabel: player.partyId === 'CUSTOM' ? player.partyName : '', runoffWeek: 0, runoffRival: 0, firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '' };
   GAME_STATE.localElection.weeklyPartyGrant = GAME_STATE.party.endorsementYear === year && GAME_STATE.party.endorsementOffice === id ? 150_000 : 0;
   GAME_STATE.localElection.rivals = electionRivals(GAME_STATE, id);
   GAME_STATE.localElection.electorate = (id === 'presidente' ? 7_000_000 : ['senador', 'gobernador'].includes(id) ? 1_000_000 : id === 'diputado' ? 400_000 : 20_000) + hash(`${id}/${player.commune}`) % 20_000;

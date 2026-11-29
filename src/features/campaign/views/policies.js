@@ -1,5 +1,5 @@
 import { renderProgramme } from '../../programme/view.js';
-import { programmeIds } from '../../programme/rules.js';
+import { programmeIds, priorityRevision } from '../../programme/rules.js';
 import { POLICIES_CATALOG } from '../../character/programs.js';
 import { policyUrgency, messageImpact } from '../../electorate/rules.js';
 import { card, format, pct } from '../../../ui/cards.js';
@@ -19,6 +19,7 @@ Afinidad con el electorado: ${pct(fit * 100)}${player.partyId === 'IND' ? '' : `
 Énfasis actual: ${format(Number(emphasis.toFixed(1)))} / 4 · efecto estimado al promover: +${impact} puntos`, {
       label: 'Promover este eje (10 h)',
       disabled: !election || Boolean(campaign.policyWeek),
+      reason: !election ? 'Inscribe una candidatura para promover tus ejes.' : 'Ya promoviste un eje esta semana; vuelve la próxima.',
       run: () => window.promotePolicy(policy.id),
     });
   }));
@@ -38,8 +39,17 @@ Afinidad con el electorado: ${pct(fit * 100)}${player.partyId === 'IND' ? '' : `
   next.replaceChildren(...alternatives.map(policy => new Option(`${policyUrgency(state, policy.issue) >= 0.75 ? 'Prioridad alta · ' : ''}${programmeIds(player).includes(policy.id) ? 'En tu programa · ' : 'Nueva convicción · '}${policy.issue} · ${policy.name}`, policy.id)));
   if (alternatives.some(policy => policy.id === nextId)) next.value = nextId;
   const revised = campaign.lastProgramChange === state.year * 52 + state.week;
-  element('revision-apply').disabled = revised;
+  const updateRevision = () => {
+    const preview = priorityRevision(state, current.value, next.value);
+    element('revision-apply').disabled = Boolean(preview.error);
+    element('revision-apply').dataset.unavailable = preview.error || '';
+    if (preview.error) element('revision-status').textContent = preview.error;
+    else element('revision-status').textContent = `${preview.changesConviction ? 'Nueva convicción: afecta la credibilidad durante la campaña.' : 'Nueva prioridad del mismo programa: conservas credibilidad.'} Costo: ${preview.hours} h${preview.points ? ' y ' + preview.points + ' PP' : ''}.`;
+  };
+  current.onchange = next.onchange = updateRevision;
+  updateRevision();
   element('revision-status').textContent = revised ? 'Ya revisaste un eje esta semana.'
     : 'Cambiar prioridades dentro del programa cuesta 4 h y conserva credibilidad. Adoptar una convicción nueva cuesta 12 h y, durante la campaña, 3 PP; requiere cuatro semanas entre cambios y afecta la confianza.';
+  updateRevision();
 
 }

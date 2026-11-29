@@ -1,5 +1,6 @@
+import { partyFactions } from './foundation.js';
+import { renderFoundation } from './foundation-view.js';
 import { element } from '../../shared/dom.js';
-import { CHILE_PARTIES } from '../../shared/parties.js';
 import { GOVERNMENT_BLOCS } from '../career/governance-rules.js';
 import { SERVICE_ISSUES } from '../career/public-services.js';
 import { primaryScore } from './rules.js';
@@ -12,10 +13,11 @@ function options(id, rows) {
 }
 
 export function renderParty(state) {
+  renderFoundation(state);
   const party = state.party;
   element('party-status').textContent = `Influencia ${party.influence.toFixed(0)}/100 · confianza interna ${party.loyalty.toFixed(0)}/100 · preparación para respaldo ${primaryScore(state)}/100.`;
-  options('party-faction', (CHILE_PARTIES.find(party => party.id === state.player.partyId)?.factions ?? []).map(faction => [faction, faction]));
-  element('party-faction').value = state.player.faction;
+  options('party-faction', partyFactions(state).map(faction => [faction, faction]));
+  if (partyFactions(state).includes(state.player.faction)) element('party-faction').value = state.player.faction;
   options('coalition-bloc', GOVERNMENT_BLOCS.map(bloc => [bloc.id, `${bloc.name} · ${bloc.concession}`]));
   options('coalition-issue', SERVICE_ISSUES.map(issue => [issue, issue]));
   element('coalition-history').textContent = party.coalitions.length ? party.coalitions.map(deal => `${deal.issue} · ${GOVERNMENT_BLOCS.find(bloc => bloc.id === deal.bloc).name} · ${Math.ceil((deal.until - state.year * 52 - state.week) / 52)} años restantes`).join('\n') : 'Sin coaliciones vigentes.';

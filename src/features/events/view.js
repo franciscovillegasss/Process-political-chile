@@ -1,3 +1,4 @@
+import { resourceReason } from '../../ui/requirements.js';
 import { element, clp } from '../../shared/dom.js';
 import { eventOptions } from './rules.js';
 
@@ -13,6 +14,7 @@ export function renderEvents(state) {
     button.className = 'border rounded bg-white px-2 py-1 text-xs disabled:opacity-50';
     button.textContent = `${option.label} · ${option.hours} h${option.points ? ` · ${option.points} PP` : ''}${option.funds ? ` · ${clp(option.funds)}` : ''}${option.publicFunds ? ` · ${clp(option.publicFunds)} públicos` : ''}`;
     button.disabled = state.player.hours < option.hours || state.player.politicalPoints < option.points || state.player.funds < option.funds;
+    button.dataset.unavailable = button.disabled ? resourceReason(state.player, option) : '';
     button.onclick = () => window.respondToEvent(option.id);
     return button;
   }));

@@ -105,6 +105,7 @@ const renderElectoralPactsCatalog = function() {
 };
 
 const togglePactMembership = function(pactId) {
+  if (GAME_STATE.player.partyId === 'CUSTOM') return warn('Tu partido compite con lista propia. Puedes negociar acuerdos de gestión desde Perfil.');
   const { localElection, year } = GAME_STATE;
   if (localElection?.year === year && !localElection.result) {
     return warn('La lista queda fijada al inscribir la candidatura.');

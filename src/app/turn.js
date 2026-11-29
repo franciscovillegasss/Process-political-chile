@@ -9,7 +9,7 @@ import { campaignClimate } from '../features/electorate/rules.js';
 import { completeCareerGoal, CAREER_GOALS } from '../features/career/succession.js';
 import { advancePublicBudget, enactGovernmentProject, EXECUTIVES } from '../features/career/governance-rules.js';
 import { showElectionBroadcast } from '../features/elections/broadcast.js';
-import { grantCampaignWeek } from '../features/campaign/funding.js';
+import { grantCampaignWeek, grantOfficeWeek } from '../features/campaign/funding.js';
 import { runAgendaPlan } from './agenda.js';
 import { RM_PROFILE } from '../features/elections/rm-profile.js';
 import { CHECKPOINT_KEY } from '../features/save/journal.js';
@@ -54,6 +54,7 @@ function runWeeks(weeksToAdvance) {
     }
 
     const player = GAME_STATE.player;
+    grantOfficeWeek(GAME_STATE);
     const payroll = staffTotals().salaryWeekly;
     if (payroll > player.funds) {
       player.hiredStaffIds = [];

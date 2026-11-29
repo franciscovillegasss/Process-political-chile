@@ -1,3 +1,4 @@
+import { partyFactions } from './foundation.js';
 import { GAME_STATE, pay } from '../../app/state.js';
 import { element, warn } from '../../shared/dom.js';
 import { reportCampaign } from '../campaign/actions.js';
@@ -21,6 +22,7 @@ export function partyMeeting() {
 export function seekNomination() {
   const { player, party, year, week } = GAME_STATE;
   const office = element('election-office').value;
+  if (player.partyId === 'CUSTOM') return warn('Tu partido se sostiene con su propia organización. No recibe aportes de primaria.');
   if (player.partyId === 'IND') return warn('La candidatura independiente utiliza su propia organización.');
   if (!OFFICES[office] || week < registrationWeek || !electionWeek(year) || week >= electionWeek(year)) return warn('Solicita el respaldo durante la inscripción del ciclo electoral.');
   if (party.primaries.some(row => row.year === year && row.office === office && row.party === player.partyId)) return warn('Esta primaria de respaldo ya se resolvió.');
@@ -59,8 +61,8 @@ export function negotiateCoalition() {
 export function changeFaction() {
   if (GAME_STATE.localElection?.pendingSummary) return warn('Resuelve el recuento antes de reorganizar la facción.');
   const faction = element('party-faction').value;
-  const valid = CHILE_PARTIES.find(party => party.id === GAME_STATE.player.partyId)?.factions ?? [];
-  if (!valid.includes(faction) || faction === GAME_STATE.player.faction) return;
+  const valid = partyFactions(GAME_STATE);
+  if (!valid.includes(faction) || faction === GAME_STATE.player.faction) return warn('Elige una facción diferente dentro de tu organización.');
   const now = GAME_STATE.year * 52 + GAME_STATE.week;
   if (now - GAME_STATE.party.lastFaction < 13) return warn('Revisa tu facción después de trece semanas.');
   if (!pay({ hours: 8, points: 2 })) return;

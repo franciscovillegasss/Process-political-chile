@@ -12,7 +12,7 @@ export function renderSuccession(state) {
   element('successor-style').value = state.careerOptions.successorStyle;
   element('career-goal').value = state.careerOptions.goal;
   const heir = successorPreview(state);
-  element('successor-preview').textContent = `${heir.name} · conserva ${(heir.relations * 100).toFixed(0)} % de los vínculos políticos · reconocimiento ${heir.recognition} % · ${heir.volunteers} voluntarios · ${clp(heir.funds)} · influencia ${heir.influence}/100 · oratoria ${heir.attributes.oratory}, carisma ${heir.attributes.charisma}, negociación ${heir.attributes.negotiation}, gestión ${heir.attributes.management}.`;
+  element('successor-preview').textContent = `${heir.name} · conserva ${(heir.relations * 100).toFixed(0)} % de los vínculos políticos · reconocimiento ${heir.recognition} % · ${heir.volunteers} voluntarios · ${clp(heir.funds)} · reserva electoral ${clp(heir.campaignReserve)} · influencia ${heir.influence}/100 · oratoria ${heir.attributes.oratory}, carisma ${heir.attributes.charisma}, negociación ${heir.attributes.negotiation}, gestión ${heir.attributes.management}.`;
   const goal = CAREER_GOALS[state.careerOptions.goal];
   element('career-goal-progress').textContent = `${goal.name} · ${goalProgress(state)}/${goal.target}. Cumplirlo otorga 10 PP una vez por personaje. La carrera continúa después.`;
 }

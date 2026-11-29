@@ -42,6 +42,26 @@ Perfil contiene trabajo interno, facciones y coaliciones por tema. La primaria d
 
 La sucesión permite elegir dirigente territorial, perfil técnico u organizador, con una vista previa de atributos, fondos, brigada y vínculos heredados. Los objetivos de carrera son opcionales y premian una vez por personaje. El historial de figuras y resultados del mundo está acotado para conservar partidas largas.
 
+## Controles, actividades y participación
+
+Los controles no disponibles muestran el requisito junto al botón y lo asocian para lectores de pantalla. El indicador electoral abre el calendario con los plazos. La guía «¿Qué puedo hacer ahora?» propone pasos según la situación. Actividades separa entrevistas y difusión personal (reconocimiento), escucha (PP y confianza), asambleas y participación (motivación), y formación (oratoria). Cada formato tiene un límite semanal; formación se repite cada cuatro semanas.
+
+El escenario parte con voto voluntario. Las nuevas candidaturas diferencian el electorado potencial de los votos emitidos. La motivación modifica la participación y la probabilidad de que tus simpatizantes voten, con un efecto menor bajo voto obligatorio. Se desgasta 0,75 puntos semanales. Los escrutinios y candidaturas de guardados anteriores conservan su modelo de votos. Los cambios de régimen requieren una reforma presidencial aprobada en ambas cámaras y ejecutada; también afectan el comportamiento de las elecciones del mundo simulado.
+
+Los cargos depositan una asignación semanal de juego en una reserva exclusiva de campaña. Se usa después del aporte de la candidatura y antes de recurrir a la tesorería. No financia personal, fundación de partidos ni gestión pública. Se conserva al dejar el cargo, tiene un techo de $50.000.000 y la sucesión transmite la proporción de recursos indicada en la vista previa. No reproduce sueldos reales.
+
+| Cargo | Asignación semanal de juego |
+|---|---:|
+| Concejal | $300.000 |
+| Alcaldía | $600.000 |
+| CORE | $400.000 |
+| Diputación | $750.000 |
+| Gobernación | $850.000 |
+| Senaduría | $900.000 |
+| Presidencia | $1.200.000 |
+
+En Perfil puedes iniciar un único partido por partida, desde Independiente o separándote de otra organización. Presentarlo consume 16 h, $500.000 y 8 PP, rompe el pacto y las coaliciones y reduce influencia. Luego reúne 150 adherentes, tres redes y 25 de reconocimiento para constituirlo por 12 h, $500.000 y 5 PP. Es un trámite de juego. La nueva organización compite con lista propia, sin aporte de primaria y con desventaja organizativa hasta alcanzar 600 adherentes. La afiliación de una candidatura inscrita se conserva hasta terminar la contienda.
+
 ## Dónde buscar un fallo
 
 | Síntoma | Empieza aquí | Prueba puntual |
@@ -58,6 +78,10 @@ La sucesión permite elegir dirigente territorial, perfil técnico u organizador
 | Mundo, autoridades, aliados o rivales | `src/features/world/` · `rules.js`, `people.js`, `administration.js`, `directory.js` y `save.js` | `node --test src/features/world/rules.test.js` |
 | Convicciones y prioridades | `src/features/programme/` | `node --test src/features/programme/rules.test.js` |
 | Facciones, respaldo interno o coaliciones | `src/features/party/` | `node --test src/features/party/rules.test.js` |
+| Botones bloqueados, requisitos y guía | `src/ui/requirements.js`, `availability.js` y `play-guide.html` | `node --test src/ui/requirements.test.js` |
+| Asignación, reserva y actividades | `src/features/campaign/funding.js`, `activities.js` y `activity-view.js` | `node --test src/features/campaign/activities.test.js` |
+| Voto voluntario y reforma | `src/features/elections/participation.js` y `field.js` | `node --test src/features/elections/participation.test.js` |
+| Partido propio y constitución | `src/features/party/foundation.js`, `foundation-actions.js` y `foundation-view.js` | `node --test src/features/party/foundation.test.js` |
 | Crisis, debates o agenda social | `src/features/events/` y `src/features/electorate/society.js` | `node --test src/features/events/rules.test.js` |
 | Sucesores y objetivos | `src/features/career/succession.js` y `succession-view.js` | `node --test src/features/career/succession.test.js` |
 | Cargar, importar o migrar una partida | `src/features/save/codec.js` (coordinación), `structure.js` (tipos), `election.js` (candidatura), `governance.js` (gestión) y los validadores `save.js` de cada proceso | `node --test src/features/save/codec.test.js` |
@@ -71,6 +95,6 @@ Para investigar un aviso, busca su texto con `rg -n "texto del aviso" src` y abr
 
 - `npm run check` ejecuta las pruebas de Node y la compilación.
 - `npx playwright install chromium` instala el navegador para `npm run test:e2e`.
-- Las pruebas de navegador separan la carrera base (`e2e/career.mjs`) y los sistemas conectados (`e2e/dynamics.mjs`). Incluyen tres carreras de 82 años, una con puntos de recuperación RM, los siete cargos, servicios, promesas, encuestas, recuentos, respaldo interno, coaliciones, prioridades, acontecimientos, límites de delegación y sucesión.
+- Las pruebas de navegador separan la carrera base (`e2e/career.mjs`) , los sistemas conectados (`e2e/dynamics.mjs`) y los recorridos de uso (`e2e/usability.mjs`). Incluyen tres carreras de 82 años, una con puntos de recuperación RM, los siete cargos, servicios, promesas, encuestas, recuentos, respaldo interno, coaliciones, prioridades, acontecimientos, límites de delegación y sucesión.
 
 [Auditoría y prioridades de jugabilidad](docs/gameplay-audit.md)

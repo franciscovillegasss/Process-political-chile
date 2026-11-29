@@ -1,3 +1,4 @@
+import { ACTIVITIES, activityReason, applyActivity } from './activities.js';
 import { priorityRevision, applyPriority, programmeIds } from '../programme/rules.js';
 import { POLL_TYPES, samplePoll } from './polling.js';
 import { campaignPayment } from './funding.js';
@@ -26,7 +27,7 @@ const executeCampaignAction = function(key) {
   if (!Object.hasOwn(LOCAL_ACTIONS, key)) return;
   const election = requireElection();
   const action = LOCAL_ACTIONS[key];
-  if (!election || !campaignPayment(election, action, pay)) return;
+  if (!election || !campaignPayment(election, action, pay, GAME_STATE.player)) return;
   const { player, campaign } = GAME_STATE;
   const policies = POLICIES_CATALOG.filter(policy => player.corePolicies.includes(policy.id));
   const issueMatch = policies.some(policy => action.issues.includes(policy.issue));
@@ -52,14 +53,15 @@ const launchAdCampaign = function(key) {
   if (!Object.hasOwn(ADS, key)) return;
   const election = requireElection();
   const { campaign, player } = GAME_STATE;
-  if (!election || campaign[key]) return;
+  if (!election) return;
+  if (campaign[key]) return warn('Esta pauta ya está contratada. Se renueva la próxima semana.');
   const ad = ADS[key];
   const bonuses = staffTotals();
   const funds = Math.round(ad.funds * (key === 'palomas' ? 1 - bonuses.territorialDiscount : 1));
   const policy = key === 'policy' ? campaignClimate(GAME_STATE).policyResults.find(
     item => item.policy.id === element('marketing-policy-choice').value) : null;
   if (key === 'policy' && !policy) return warn('Elige uno de tus tres ejes para financiar su difusión.');
-  if (!campaignPayment(election, { hours: ad.hours, funds }, pay)) return;
+  if (!campaignPayment(election, { hours: ad.hours, funds }, pay, GAME_STATE.player)) return;
   campaign[key] = 1;
   const recognition = Math.min(100 - player.nameRecognition, ad.recognition + (policy?.urgency ?? 0));
   player.nameRecognition += recognition;
@@ -76,7 +78,8 @@ const meetContact = function(id) {
   const { campaign, player } = GAME_STATE;
   const aligned = POLICIES_CATALOG.some(policy => player.corePolicies.includes(policy.id) && contact.issues.includes(policy.issue));
   const needed = Math.max(1, (aligned ? 1 : 2) - localContactDiscount(GAME_STATE, id));
-  if (campaign.endorsements[id] || !pay({ hours: 8 })) return;
+  if (campaign.endorsements[id]) return warn('Este contacto ya confirmó su respaldo.');
+  if (!pay({ hours: 8 })) return;
   campaign.contacts[id]++;
   if (campaign.contacts[id] >= needed) {
     campaign.endorsements[id] = true;
@@ -91,8 +94,9 @@ const commissionPoll = function() {
   const { campaign, player, year, week } = GAME_STATE;
   const type = element('poll-type').value;
   if (!Object.hasOwn(POLL_TYPES, type)) return;
-  if (!election || campaign.polls.some(poll => poll?.year === year && poll.week === week) ||
-      !campaignPayment(election, { hours: 0, funds: POLL_TYPES[type].funds }, pay)) return;
+  if (!election) return;
+  if (campaign.polls.some(poll => poll?.year === year && poll.week === week)) return warn('Ya encargaste un sondeo esta semana. Vuelve la próxima.');
+  if (!campaignPayment(election, { hours: 0, funds: POLL_TYPES[type].funds }, pay, GAME_STATE.player)) return;
   const field = electionField(election, player, week, campaignClimate(GAME_STATE), GAME_STATE.roster);
   const poll = samplePoll(field, type, staffTotals().pollAccuracy);
   campaign.polls.unshift({ year, week, office: field.office.name, ...poll });
@@ -105,7 +109,9 @@ const promotePolicy = function(id) {
   if (!election) return;
   const { campaign, player } = GAME_STATE;
   const item = campaignClimate(GAME_STATE).policyResults.find(entry => entry.policy.id === id);
-  if (!item || campaign.policyWeek || !pay({ hours: 10 })) return;
+  if (!item) return warn('Elige uno de tus ejes actuales.');
+  if (campaign.policyWeek) return warn('Ya promoviste un eje esta semana. Vuelve la próxima.');
+  if (!pay({ hours: 10 })) return;
   campaign.policyWeek = 1;
   const support = messageImpact(item, player.attributes.oratory);
   election.messages[id] = Math.min(4, item.emphasis + 1.6);
@@ -131,21 +137,27 @@ const manageVolunteers = function(action) {
   const { campaign, volunteers } = GAME_STATE;
   if (action === 'recruit') {
     const recruits = Math.max(0, Math.min(30, VOLUNTEER_LIMIT - volunteers));
-    if (!recruits || !campaignPayment(activeElection(), { hours: 8, funds: 100_000 }, pay)) return;
+    if (!recruits) return warn('Llegaste al límite de 500 voluntarios.');
+    if (!campaignPayment(activeElection(), { hours: 8, funds: 100_000 }, pay, GAME_STATE.player)) return;
     GAME_STATE.volunteers += recruits;
     reportCampaign('Reclutamiento', `+${recruits} voluntarios se sumaron a la brigada.`);
   } else if (action === 'train') {
     const trainees = Math.max(0, Math.min(25, volunteers - campaign.trained));
-    if (!trainees || !pay({ hours: 8 })) return;
+    if (!trainees) return warn('Recluta voluntarios nuevos para capacitarlos.');
+    if (!pay({ hours: 8 })) return;
     campaign.trained += trainees;
     reportCampaign('Capacitación', `${trainees} voluntarios capacitados para movilización electoral.`);
   } else if (action === 'deploy') {
     const election = requireElection();
-    if (!election || !volunteers || campaign.mobilized || !pay({ hours: 6 })) return;
+    if (!election) return;
+    if (!volunteers) return warn('Primero recluta voluntarios.');
+    if (campaign.mobilized) return warn('Tu brigada ya se movilizó. Se habilita la próxima semana.');
+    if (!pay({ hours: 6 })) return;
     campaign.mobilized = volunteers;
     recordMobilization(GAME_STATE, campaign.mobilized);
     const support = volunteerImpact(campaign.mobilized, campaign.trained);
     election.support += support;
+    election.motivation = Math.min(100, (election.motivation ?? 40) + Math.min(10, volunteers / 30));
     reportCampaign('Brigada movilizada', `${campaign.mobilized} voluntarios · +${support} puntos de campaña. Disponibles nuevamente la próxima semana.`);
   }
 };
@@ -179,3 +191,12 @@ const personalContribution = function() {
 };
 
 export { reportCampaign, executeCampaignAction, fundraiseAction, launchAdCampaign, meetContact, commissionPoll, promotePolicy, revisePolicy, manageVolunteers, buildPoliticalCapital, restPolitician, personalContribution };
+
+export function performActivity(key) {
+  const election = activeElection();
+  const reason = activityReason(GAME_STATE, key, election);
+  if (reason) return warn(reason);
+  if (!campaignPayment(election, ACTIVITIES[key], pay, GAME_STATE.player)) return;
+  const detail = applyActivity(GAME_STATE, key, election);
+  reportCampaign(ACTIVITIES[key].name, detail);
+}

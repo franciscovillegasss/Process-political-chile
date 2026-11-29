@@ -1,3 +1,6 @@
+import { GAME_STATE } from './app/state.js';
+import { watchAvailability, explainElectionCalendar } from './ui/availability.js';
+import { organizeParty } from './features/party/foundation-actions.js';
 import { chooseCareerOption } from './features/career/succession-view.js';
 import { partyMeeting, seekNomination, negotiateCoalition, changeFaction } from './features/party/actions.js';
 import { respondToEvent } from './features/events/actions.js';
@@ -8,7 +11,7 @@ import { replayBroadcast } from './features/elections/broadcast.js';
 import { setAgendaPlan, configureAgenda } from './app/agenda.js';
 import { renderAll } from './app/render.js';
 import { advanceTurn } from './app/turn.js';
-import { buildPoliticalCapital, commissionPoll, executeCampaignAction, fundraiseAction, launchAdCampaign, manageVolunteers, meetContact, personalContribution, promotePolicy, restPolitician, revisePolicy } from './features/campaign/actions.js';
+import { buildPoliticalCapital, commissionPoll, executeCampaignAction, fundraiseAction, launchAdCampaign, manageVolunteers, meetContact, personalContribution, performActivity, promotePolicy, restPolitician, revisePolicy } from './features/campaign/actions.js';
 import { filterStaffRole, fireStaff, hireStaff, renderStaffPanel } from './features/campaign/staff.js';
 import { renderContiguousMap } from './features/campaign/territory.js';
 import { holdHearing, manageLocalOffice, proposeProject, voteProject, withdrawMunicipal } from './features/career/mandate.js';
@@ -32,6 +35,8 @@ import './ui/styles.css';
 import './ui/shell.css';
 
 Object.assign(window, {
+  organizeParty, performActivity,
+  explainElectionCalendar: () => explainElectionCalendar(GAME_STATE),
   chooseCareerOption,
   partyMeeting, seekNomination, negotiateCoalition, changeFaction, respondToEvent,
   meetPolitician, backPolitician,
@@ -119,4 +124,5 @@ window.addEventListener('DOMContentLoaded', () => {
 
   loadGameQuick(true);
   renderAll();
+  watchAvailability(() => GAME_STATE);
 });

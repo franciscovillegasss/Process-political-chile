@@ -34,7 +34,7 @@ export function decodeSave(raw) {
       !bounded(player.funds, 0, Number.MAX_SAFE_INTEGER) || !bounded(player.personalFunds, 0, Number.MAX_SAFE_INTEGER) ||
       !bounded(player.politicalPoints, 0, Number.MAX_SAFE_INTEGER) || !bounded(player.hours, 0, player.maxHours) ||
       !bounded(player.maxHours, 60, 120) || !bounded(player.approval, 0, 100) || !bounded(player.nameRecognition, 0, 100) ||
-      !CHILE_PARTIES.some(party => party.id === player.partyId) || player.corePolicies.length !== 3 ||
+      !(CHILE_PARTIES.some(party => party.id === player.partyId) || (player.partyId === 'CUSTOM' && next.party.custom?.registered)) || player.corePolicies.length !== 3 ||
       new Set(player.corePolicies).size !== 3 || !player.corePolicies.every(id => POLICIES_CATALOG.some(policy => policy.id === id)) ||
       !Object.values(player.attributes).every(score => bounded(score, 0, 100)) ||
       !player.hiredStaffIds.every(id => STAFF_CATALOG.some(staff => staff.id === id))) throw new Error('Perfil inválido');
@@ -135,6 +135,10 @@ export function decodeSave(raw) {
       !broadcast.candidates.every(candidate => typeof candidate?.name === 'string' && Number.isSafeInteger(candidate.votes) && candidate.votes >= 0) ||
       (broadcast.units !== undefined && (!Array.isArray(broadcast.units) || broadcast.units.length < 1 || broadcast.units.length > 20 || !broadcast.units.every(unit => typeof unit === 'string'))) ||
       (broadcast.otherResults !== undefined && (!Array.isArray(broadcast.otherResults) || !broadcast.otherResults.every(result => typeof result === 'string'))))) throw new Error('Transmisión inválida');
+  const now = next.year * 52 + next.week;
+  if (!Number.isSafeInteger(player.campaignReserve) || player.campaignReserve < 0 || player.campaignReserve > 50_000_000 || !Number.isSafeInteger(player.lastOfficeGrant) || player.lastOfficeGrant < -1 || player.lastOfficeGrant > now) throw new Error('Reserva electoral inválida');
+  if (typeof next.electoralRules.compulsory !== 'boolean' || !Number.isSafeInteger(next.electoralRules.revision) || next.electoralRules.revision < 0 || !Number.isSafeInteger(next.electoralRules.changedAt) || next.electoralRules.changedAt < 0 || next.electoralRules.changedAt > now) throw new Error('Régimen electoral inválido');
+  if (!Object.values(next.campaign.activityUses).every(stamp => Number.isSafeInteger(stamp) && stamp >= -1 && stamp <= now) || !Number.isSafeInteger(next.campaign.lastTraining) || next.campaign.lastTraining > now) throw new Error('Registro de actividades inválido');
   validateWorld(next);
   validateEvents(next);
   validateParty(next);

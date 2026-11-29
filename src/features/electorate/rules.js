@@ -34,7 +34,7 @@ function voterFit(groups, stance) {
 export function campaignClimate(state) {
   const agenda = publicAgenda(state);
   const groups = voterGroups(state);
-  const party = partyPosition(state.player.partyId);
+  const party = partyPosition(state.player.partyId, state.party?.custom);
   const factions = CHILE_PARTIES.find(entry => entry.id === state.player.partyId)?.factions ?? [];
   const faction = factions.indexOf(state.player.faction);
   if (state.player.partyId !== 'IND' && faction >= 0) {
@@ -42,7 +42,7 @@ export function campaignClimate(state) {
     party.economy = clamp(party.economy * style, -2, 2);
     party.authority = clamp(party.authority * style, -2, 2);
   }
-  const independent = !Object.hasOwn(PARTY_POSITIONS, state.player.partyId);
+  const independent = state.player.partyId !== 'CUSTOM' && !Object.hasOwn(PARTY_POSITIONS, state.player.partyId);
   const policies = state.player.corePolicies.map(id => POLICIES_CATALOG.find(policy => policy.id === id)).filter(Boolean);
   const election = state.localElection?.year === state.year && !state.localElection.result ? state.localElection : null;
   const messages = election?.messages ?? {};
@@ -76,8 +76,9 @@ export function campaignClimate(state) {
   const rivals = new Set((election?.rivals ?? []).map(person => person.id));
   const relationshipBoost = 1 + Math.min(0.08, Object.values(state.world?.people ?? {}).filter(person => person.office && person.relation >= 20 && !rivals.has(person.id))
     .reduce((sum, person) => sum + person.relation / 10000, 0));
-  const multiplier = clamp((0.50 + 0.66 * fit + 0.32 * partyFit - 0.29 * (1 - coherence)) * trust, 0.55, 1.24) * trackRecord * localBoost * reputation * relationshipBoost;
+  const multiplier = clamp((0.50 + 0.66 * fit + 0.32 * partyFit - 0.29 * (1 - coherence)) * trust, 0.55, 1.24) * trackRecord * localBoost * reputation * relationshipBoost * (state.player.partyId === 'CUSTOM' ? 0.75 + Math.min(0.25, (state.party.custom?.members ?? 0) / 2400) : 1);
   return {
+    compulsory: state.electoralRules?.compulsory ?? false, tension: state.socialTension,
     agenda, groups, policyResults, fit, coherence, trust, trackRecord, multiplier, position, territory, localBoost, reputation, programmeFit, relationshipBoost,
     rivalFactors: RIVAL_PARTIES.map(id => 0.8 + 0.29 * voterFit(groups, partyPosition(id))),
   };

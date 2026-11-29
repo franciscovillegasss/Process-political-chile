@@ -45,6 +45,8 @@ const programs = [
     ['p40', 'Agua rural e infraestructura de adaptación a sequías', -1, 0],
   ]],
   ['Instituciones y derechos', [
+    ['p51', 'Voto obligatorio con facilidades de participación', 0, 1],
+    ['p52', 'Voto voluntario y educación cívica', 0, -1],
     ['p41', 'Presupuestos participativos y datos abiertos', -1, -2],
     ['p42', 'Transferencia de competencias y recursos a regiones', 0, -1],
     ['p43', 'Simplificación de trámites y protección de datos', 1, -1],

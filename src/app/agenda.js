@@ -60,7 +60,7 @@ export function runAgendaPlan() {
   if (['campaign', 'balanced'].includes(agendaPlan) && election) {
     executeCampaignAction('puerta_a_puerta');
     delegation.lastReport = 'Puerta a puerta delegado (12 h).';
-    const generalCost = Math.max(0, 480_000 - (election.campaignFunds ?? 0));
+    const generalCost = Math.max(0, 480_000 - (election.campaignFunds ?? 0) - (player.campaignReserve ?? 0));
     if (agendaPlan === 'balanced' && delegation.spendingLimit >= 480_000 && player.funds - generalCost >= delegation.reserve && player.hours >= 4) {
       launchAdCampaign('radio');
       delegation.lastReport += ' Pauta radial dentro del límite semanal ($480.000).';

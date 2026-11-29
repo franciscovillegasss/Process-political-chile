@@ -53,7 +53,8 @@ export function renderOfficeDesk() {
     button.className = 'text-left rounded border border-slate-300 bg-white p-3 text-sm hover:bg-blue-50 disabled:opacity-50';
     const reason = mandate ? unavailable(action, mandate, now) : 'Necesitas un cargo activo.';
     button.disabled = Boolean(reason) || player.hours < action.hours;
-    button.title = reason || action.detail;
+    button.dataset.unavailable = reason || (player.hours < action.hours ? `Necesitas ${action.hours} horas; tienes ${player.hours}. Avanza una semana.` : '');
+    button.title = action.detail;
     button.textContent = `${action.name} · ${action.hours} h · ${action.detail}`;
     button.onclick = () => performOfficeAction(action.id);
     return button;

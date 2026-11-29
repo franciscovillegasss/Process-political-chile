@@ -16,7 +16,7 @@ function retire() {
   giveUpOffice(GAME_STATE);
   const heir = element('successor-name').value.trim().slice(0, 60) || `${player.name.split(' ')[0]} ${player.name.split(' ').at(-1)} (${year})`;
   Object.assign(player, { name: heir, age: 25, approval: 52, politicalPoints: 20,
-    nameRecognition: next.recognition, funds: next.funds, attributes: next.attributes, corePolicies: next.policies, hiredStaffIds: [], hours: 60, maxHours: 60, personalFunds: 2_000_000 });
+    nameRecognition: next.recognition, funds: next.funds, attributes: next.attributes, corePolicies: next.policies, hiredStaffIds: [], hours: 60, maxHours: 60, campaignReserve: next.campaignReserve, personalFunds: 2_000_000 });
   GAME_STATE.campaign = initialCampaign();
   GAME_STATE.volunteers = next.volunteers;
   GAME_STATE.party.influence = next.influence;

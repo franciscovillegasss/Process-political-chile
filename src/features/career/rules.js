@@ -1,3 +1,4 @@
+import { applyElectoralReform } from '../elections/participation.js';
 import { municipalTerms } from './municipal.js';
 import { recordLocalProject } from '../territory/rules.js';
 import { beginPromises, closePromises, updatePromises } from './promises.js';
@@ -73,6 +74,7 @@ export function completeProject(state) {
     if (project.issue === 'Economía') state.macroMetrics.gdpGrowth += 0.2;
     if (project.issue === 'Trabajo y transporte') state.macroMetrics.unemployment = Math.max(0, state.macroMetrics.unemployment - 0.2);
   }
+  if (applyElectoralReform(state, project)) recordCareer(state, 'Reforma electoral', `Se promulgó el voto ${state.electoralRules.compulsory ? 'obligatorio' : 'voluntario'} para las elecciones del escenario.`);
   recordLocalProject(state, project);
   mandate.completed++;
   mandate.project = null;

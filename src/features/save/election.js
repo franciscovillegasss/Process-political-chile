@@ -9,10 +9,11 @@ export function restoreElection(next) {
   const bounded = (number, min, max) => Number.isFinite(number) && number >= min && number <= max;
   if (next.localElection !== null) {
     next.localElection = restore({
-      year: 0, office: 'concejal', pact: '', support: 0, campaignFunds: 0, campaignGrantWeek: 0, runoffWeek: 0, runoffRival: 0, runoffSnapshot: null, runoffEndorsements: [], firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '', pendingSummary: '', pendingWeek: 0, resolutionSeed: 0, countedVotes: null, rivals: null, electorate: 0, weeklyPartyGrant: 0,
+      year: 0, office: 'concejal', pact: '', support: 0, campaignFunds: 0, campaignGrantWeek: 0, runoffWeek: 0, runoffRival: 0, runoffSnapshot: null, runoffEndorsements: [], firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '', pendingSummary: '', pendingWeek: 0, resolutionSeed: 0, countedVotes: null, rivals: null, electorate: 0, weeklyPartyGrant: 0, motivation: 40, turnoutEnabled: false, partyLabel: '',
     }, next.localElection);
     if (next.localElection.office && (!profileAllows(next.profile, player.region, next.localElection.office) || !Object.hasOwn(OFFICES, next.localElection.office))) throw new Error('Cargo inválido');
     const election = next.localElection;
+    if (typeof election.turnoutEnabled !== 'boolean' || !bounded(election.motivation, 0, 100) || typeof election.partyLabel !== 'string' || election.partyLabel.length > 50) throw new Error('Participación electoral inválida');
     if (!Number.isSafeInteger(election.electorate) || election.electorate < 0 || election.electorate > 100_000_000 ||
         ![0, 150_000].includes(election.weeklyPartyGrant) || (election.rivals !== null && (!Array.isArray(election.rivals) || election.rivals.length !== 12 ||
           new Set(election.rivals.map(rival => rival?.slot)).size !== 12 || !election.rivals.every(rival =>

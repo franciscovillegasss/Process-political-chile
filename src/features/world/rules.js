@@ -130,7 +130,7 @@ function actorScore(state, post, person) {
   const backed = (state.party?.backed ?? []).some(row => row.id === person.id && row.year === state.year) ? 28 : 0;
   const mood = state.society?.weights ?? [34, 40, 26];
   const partisan = [mood[0], mood[1] * 0.7, mood[2], mood[1] * 0.6][['ofic', 'cv', 'rep', 'cent'].indexOf(partyBloc(person.party))];
-  return Math.max(1, person.skill + ((person.approval ?? 50) - 50) * 0.3 + incumbent + backed + partisan + person.victories * 3 + hash(`${state.year}/${post.key}/${person.id}`) % 35);
+  return Math.max(1, (state.electoralRules?.compulsory ? 1 : person.strategy === 'territory' ? 1.12 : person.strategy === 'media' ? 0.94 : 1) * (person.skill + ((person.approval ?? 50) - 50) * 0.3 + incumbent + backed + partisan + person.victories * 3 + hash(`${state.year}/${post.key}/${person.id}`) % 35));
 }
 
 function assignWinners(state, post, winners) {

@@ -5,7 +5,8 @@ export const PARTY_POSITIONS = {
   PNL: [1.95, 1.25], PDG: [0.2, 0.45],
 };
 
-export function partyPosition(id) {
+export function partyPosition(id, custom) {
+  if (id === 'CUSTOM' && custom) return { economy: custom.economy, authority: custom.authority };
   const [economy, authority] = PARTY_POSITIONS[id] ?? [0, 0];
   return { economy, authority };
 }

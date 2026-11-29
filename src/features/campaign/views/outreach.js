@@ -22,6 +22,7 @@ export function renderOutreach(state, election, field, chosenTopics) {
 ${endorsed ? 'Respaldo confirmado' : `Reuniones: ${Math.min(needed, visits)}/${needed}`}`, {
       label: 'Reunirse (8 h)',
       disabled: !election || endorsed,
+      reason: !election ? 'Inscribe una candidatura en Elecciones para solicitar respaldos.' : 'Este contacto ya confirmó su respaldo.',
       run: () => window.meetContact(contact.id),
     });
   }));

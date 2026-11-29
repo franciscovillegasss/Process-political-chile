@@ -62,7 +62,7 @@ export function voteSignature(state, project) {
 
 export function newGovernmentProject(state, policy) {
   return { government: true, office: state.player.officeId, policyId: policy.id,
-    name: `${INSTITUTIONS[state.player.officeId].instrument} de ${policy.issue.toLowerCase()}`,
+    name: ['p51','p52'].includes(policy.id) ? `${INSTITUTIONS[state.player.officeId].instrument}: ${policy.name}` : `${INSTITUTIONS[state.player.officeId].instrument} de ${policy.issue.toLowerCase()}`,
     issue: policy.issue, status: 'proposal', agreements: (state.party?.coalitions ?? []).filter(deal => deal.issue === policy.issue && deal.until > state.year * 52 + state.week).map(deal => deal.bloc), approvals: [], lastVote: '', due: 0, relevant: false };
 }
 

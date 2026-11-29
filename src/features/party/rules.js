@@ -5,7 +5,7 @@ import { clamp } from '../../shared/random.js';
 
 export function partyAffinity(state) {
   if (state.player.partyId === 'IND') return 1;
-  const position = partyPosition(state.player.partyId);
+  const position = partyPosition(state.player.partyId, state.party?.custom);
   const policies = POLICIES_CATALOG.filter(policy => programmeIds(state.player).includes(policy.id));
   return policies.reduce((sum, policy) => sum + 1 -
     (Math.abs(policy.economy - position.economy) + Math.abs(policy.authority - position.authority)) / 8, 0) / policies.length;

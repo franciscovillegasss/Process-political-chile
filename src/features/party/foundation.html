@@ -1,0 +1,15 @@
+<section class="feature-panel space-y-3">
+  <h3 class="font-bold text-lg">Tu propio partido · trayectoria difícil</h3>
+  <p id="foundation-status" class="text-sm"></p>
+  <p class="text-sm text-slate-600">La constitución es un proceso del juego. No sustituye los trámites reales. Al fundar pierdes el pacto, los acuerdos y gran parte de la influencia anterior. Podrás desarrollar un solo partido por partida.</p>
+  <div id="foundation-create" class="space-y-2">
+    <label class="block">Nombre <input id="foundation-name" maxlength="50" placeholder="Nombre de tu movimiento" class="border rounded p-2" /></label>
+    <label class="block">Sigla <input id="foundation-acronym" maxlength="8" placeholder="2 a 8 letras" class="border rounded p-2" /></label>
+    <button id="foundation-start" onclick="window.organizeParty('start')" class="action-primary">Presentar movimiento (16 h · $500.000 · 8 PP)</button>
+  </div>
+  <div id="foundation-progress" class="hidden flex flex-wrap gap-2">
+    <button id="foundation-recruit" onclick="window.organizeParty('recruit')" class="action-secondary">Convocar adherentes (8 h · $100.000)</button>
+    <button id="foundation-committee" onclick="window.organizeParty('committee')" class="action-secondary">Organizar red local (12 h · $150.000 · 1 PP)</button>
+    <button id="foundation-register" onclick="window.organizeParty('register')" class="action-primary">Constituir partido (12 h · $500.000 · 5 PP)</button>
+  </div>
+</section>

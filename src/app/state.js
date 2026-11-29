@@ -14,8 +14,9 @@ const initialState = () => ({
   world: null,
   lastBroadcast: null,
   society: null,
+  electoralRules: { compulsory: false, revision: 0, changedAt: 0 },
   events: { active: null, history: [], lastCreated: -100 },
-  party: { loyalty: 50, influence: 0, successfulAllies: 0, lastMeeting: -100, lastFaction: -100, endorsementYear: 0, endorsementOffice: '', coalitions: [], backed: [], primaries: [] },
+  party: { custom: null, loyalty: 50, influence: 0, successfulAllies: 0, lastMeeting: -100, lastFaction: -100, endorsementYear: 0, endorsementOffice: '', coalitions: [], backed: [], primaries: [] },
   publicServices: [],
   promises: [],
   roster: newRoster(2024),
@@ -52,6 +53,8 @@ const initialState = () => ({
     maxHours: 60,
     funds: 10000000,
     personalFunds: 2000000,
+    campaignReserve: 0,
+    lastOfficeGrant: -1,
     politicalPoints: 25,
     nameRecognition: 25.0,
     approval: 52.0,
@@ -82,10 +85,11 @@ const initialState = () => ({
 });
 let GAME_STATE = initialState();
 
-function pay({ hours, funds = 0, points = 0 }) {
+function pay({ hours = 0, funds = 0, points = 0 }) {
   const player = GAME_STATE.player;
   if (player.hours < hours || player.funds < funds || player.politicalPoints < points) {
-    warn('No tienes suficientes horas, fondos o puntos políticos.');
+    const missing = [player.hours < hours ? `Te faltan ${hours - player.hours} horas. Avanza una semana o descansa.` : '', player.funds < funds ? `Te faltan $${(funds - player.funds).toLocaleString('es-CL')} de tesorería. Revisa Finanzas y los aportes semanales.` : '', player.politicalPoints < points ? `Te faltan ${points - player.politicalPoints} PP. Haz trabajo territorial.` : ''].filter(Boolean);
+    warn(missing.join(' '));
     return false;
   }
   player.hours -= hours;

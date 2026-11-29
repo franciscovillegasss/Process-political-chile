@@ -1,3 +1,6 @@
+import { countingUnits } from './counting-units.js';
+import { hash } from '../../shared/random.js';
+import { electionRivals, recordPlayerElection } from '../world/rules.js';
 import { campaignAllowance, grantCampaignWeek } from '../campaign/funding.js';
 import { profileAllows, profileSeats, RM_COMMUNES, RM_PROFILE } from './rm-profile.js';
 import { canEndorse } from './runoff.js';
@@ -42,6 +45,9 @@ const registerCandidate = function() {
   if (!pay({ ...LOCAL_REGISTRATION, funds: registrationCost() })) return;
   const pact = PACTS.find(list => `pact-${list.id}` === player.activePactId)?.id || 'ind';
   GAME_STATE.localElection = { year, office: id, pact, support: 0, runoffWeek: 0, runoffRival: 0, firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '' };
+  GAME_STATE.localElection.weeklyPartyGrant = GAME_STATE.party.endorsementYear === year && GAME_STATE.party.endorsementOffice === id ? 150_000 : 0;
+  GAME_STATE.localElection.rivals = electionRivals(GAME_STATE, id);
+  GAME_STATE.localElection.electorate = (id === 'presidente' ? 7_000_000 : ['senador', 'gobernador'].includes(id) ? 1_000_000 : id === 'diputado' ? 400_000 : 20_000) + hash(`${id}/${player.commune}`) % 20_000;
   if (GAME_STATE.campaign.contactYear !== year) {
     GAME_STATE.campaign.contactYear = year;
     const { contacts, endorsements } = initialCampaign();
@@ -67,7 +73,7 @@ function resolveElection() {
     const field = electionField(candidate, player, countWeek, climate, GAME_STATE.roster);
     return {
       title: `${candidate.runoffWeek ? 'Segunda vuelta' : 'Noche electoral'} · ${OFFICES[id].name} · ${year}`,
-      summary: result.summary,
+      summary: result.summary, owner: player.name, units: countingUnits(GAME_STATE, id),
       won: result.won,
       candidates: [{ name: player.name, votes: field.votes, player: true },
         ...field.rivals.map(rival => ({ name: rival.name, votes: rival.votes }))],
@@ -84,13 +90,14 @@ function resolveElection() {
   if (result.pending) {
     const field = electionField(candidate, player, countWeek, climate, GAME_STATE.roster);
     Object.assign(candidate, { pendingSummary: summary, pendingWeek: countWeek,
-      countedVotes: { player: field.votes, rivals: field.rivals.map(({slot, votes}) => ({slot, votes})) } });
+      countedVotes: { player: field.votes, newPlayerVotes: field.newPlayerVotes ?? null, newRivalVotes: field.newRivalVotes ?? null, transfers: field.transfers ?? null, rivals: field.rivals.map(({slot, votes}) => ({slot, votes})) } });
     recordCareer(GAME_STATE, 'Elección pendiente', summary);
     return broadcast;
   }
   GAME_STATE.localElection = { ...(candidate || { year, office: '', pact: 'ind', support: 0 }),
     pendingSummary: '', pendingWeek: 0, campaignFunds: 0, result: summary };
   if (candidate) {
+    recordPlayerElection(GAME_STATE, candidate, result, electionField(candidate, player, countWeek, climate, GAME_STATE.roster));
     recordCareer(GAME_STATE, 'Elección', summary);
     if (!won) {
       const rival = electionField(candidate, player, countWeek, climate, GAME_STATE.roster).rivals[0];
@@ -128,7 +135,8 @@ function resolvePendingElection() {
   const election = GAME_STATE.localElection;
   if (!election?.pendingSummary || election.year !== GAME_STATE.year) return;
   election.resolutionSeed ||= crypto.getRandomValues(new Uint32Array(1))[0] || 1;
-  resolveElection();
+  const broadcast = resolveElection();
+  if (broadcast) GAME_STATE.lastBroadcast = broadcast;
   reportCampaign('Recuento electoral', GAME_STATE.localElection.pendingSummary || GAME_STATE.localElection.result || GAME_STATE.localElection.firstRound);
 }
 

@@ -45,3 +45,14 @@ test('an older active mandate receives scoped commitments without replacing its 
   assert.deepEqual(loaded.mandate.project, state.mandate.project);
   assert.equal(loaded.mandate.budget, state.mandate.budget);
 });
+
+
+test('malformed new subsystems are rejected without accepting a partial game', () => {
+  const state = initialState();
+  assert.throws(() => load({ ...state, party: { ...state.party, influence: 101 } }), /Organización política/);
+  assert.throws(() => load({ ...state, world: {} }), /Mundo político/);
+  assert.throws(() => load({ ...state, player: { ...state.player, platformPolicies: ['p1'] } }), /Programa amplio/);
+  assert.throws(() => load({ ...state, events: { ...state.events, active: { type: 'unknown' } } }), /Acontecimiento/);
+  assert.throws(() => load({ ...state, delegation: { ...state.delegation, reserve: -1 } }), /Delegación/);
+  assert.throws(() => load({ ...state, lastBroadcast: { candidates: [] } }), /Transmisión/);
+});

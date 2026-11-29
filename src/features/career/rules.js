@@ -1,3 +1,4 @@
+import { municipalTerms } from './municipal.js';
 import { recordLocalProject } from '../territory/rules.js';
 import { beginPromises, closePromises, updatePromises } from './promises.js';
 import { improveService } from './public-services.js';
@@ -32,7 +33,7 @@ export function renewRoster(state) {
 
 export function recordCareer(state, type, title) {
   const date = `Semana ${state.week}, ${state.year}`;
-  state.career.unshift({ date, name: state.player.name, type, title });
+  state.career.unshift({ date, name: state.player.name, office: state.player.officeId || '', type, title });
   state.newsFeed.unshift({ date, source: 'Crónica de la simulación', title: title.split('\n')[0] });
   state.newsFeed.length = Math.min(state.newsFeed.length, 36);
 }
@@ -61,6 +62,10 @@ export function completeProject(state) {
     const terms = projectTerms(project);
     improveService(state, project.issue, terms.impact);
     mandate.maintenance = (mandate.maintenance ?? 0) + terms.maintenance;
+  }
+  if (project.municipalId) {
+    improveService(state, project.issue, 4);
+    mandate.maintenance = (mandate.maintenance ?? 0) + Math.round(municipalTerms(project).cost * 0.025);
   }
   updatePromises(state, project, 'fulfilled');
   if (player.officeId === 'presidente') {

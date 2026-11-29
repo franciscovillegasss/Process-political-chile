@@ -1,3 +1,5 @@
+import { canBackPerson } from '../world/rules.js';
+import { directoryPeople } from '../world/directory.js';
 import { governmentDirectory } from './government-directory.js';
 import { CHILE_GEO } from '../../shared/geography.js';
 import { RM_COMMUNES, profileAllows } from '../elections/rm-profile.js';
@@ -32,13 +34,14 @@ const renderPoliticiansDirectory = function() {
   tbody.innerHTML = '';
 
   const filter = element('pol-filter-bloc').value;
-  for (const person of GAME_STATE.roster) {
+  element('world-results').textContent = GAME_STATE.world.results.slice(0, 2).map(entry => `${entry.year} · ${entry.results.slice(0, 8).join(' | ')}`).join('\n') || 'El directorio mantiene cargos e historiales. Las elecciones de otras autoridades se resolverán durante el calendario.';
+  for (const person of directoryPeople(GAME_STATE, element('directory-commune').value)) {
     const party = CHILE_PARTIES.find(entry => entry.id === person.party);
     if (filter !== 'all' && party?.bloc !== filter) continue;
     const row = document.createElement('tr');
     const office = OFFICES[person.office]?.name || 'Sin contienda registrada';
     const cells = [person.name, person.party, office, GAME_STATE.year - person.born,
-      party?.bloc || 'Independientes', person.victories, person.generation];
+      party?.bloc || 'Independientes', person.relation, person.generation];
     for (const value of cells) {
       const cell = document.createElement('td');
       cell.className = 'py-2 px-2';
@@ -49,8 +52,18 @@ const renderPoliticiansDirectory = function() {
     const button = document.createElement('button');
     button.className = 'px-2 py-1 border rounded';
     button.textContent = 'Ver ficha';
-    button.onclick = () => showToast(person.name, `${party?.name || person.party} · ${office} · ${person.victories} contiendas lideradas · generación ${person.generation}.`);
-    action.append(button);
+    button.onclick = () => showToast(person.name, `${party?.name || person.party} · ${office} · ${person.victories} victorias · ${person.personality} · aprobación ${(person.approval ?? 50).toFixed(1)} % · ${person.lastPolicy ?? ''} · ${person.history.join(' | ')}`);
+    const meet = document.createElement('button');
+    meet.className = 'border rounded px-2 py-1 ml-1';
+    meet.textContent = 'Reunirse (8 h)';
+    meet.onclick = () => window.meetPolitician(person.id);
+    const back = document.createElement('button');
+    back.className = 'border rounded px-2 py-1 ml-1';
+    back.textContent = 'Respaldar (8 h · $150.000)';
+    back.disabled = !canBackPerson(GAME_STATE, person) || GAME_STATE.party.backed.some(row => row.id === person.id && row.year === GAME_STATE.year);
+    back.title = back.disabled ? 'Sin contienda disponible o con respaldo ya registrado.' : 'Financia el esfuerzo de esta candidatura.';
+    back.onclick = () => window.backPolitician(person.id);
+    action.append(button, meet, back);
     row.append(action);
     tbody.append(row);
   }

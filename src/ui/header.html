@@ -92,10 +92,17 @@
         <select id="agenda-plan" onchange="window.setAgendaPlan(this.value)" class="border rounded p-1">
           <option value="none">Manual</option>
           <option value="territory">Trabajo territorial (12 h cada cuatro semanas)</option>
-          <option value="campaign">Puerta a puerta (12 h por semana de campaña)</option>
+          <option value="balanced">Campaña con pauta radial limitada</option><option value="campaign">Puerta a puerta (12 h por semana de campaña)</option>
         </select>
       </label>
       <p>La delegación usa horas. El avance se detiene en hitos electorales, falta de fondos o inicio de una obra aprobada.</p>
+      <div class="flex flex-wrap gap-2 mt-2 text-xs">
+        <label>Gasto semanal máximo <input id="agenda-spending" type="number" min="0" max="100000000" step="10000" class="border rounded p-1 w-28"></label>
+        <label>Reserva general mínima <input id="agenda-reserve" type="number" min="0" max="100000000" step="10000" class="border rounded p-1 w-28"></label>
+        <label><input id="agenda-pause-events" type="checkbox" checked> Pausar ante acontecimientos</label>
+        <button onclick="window.configureAgenda()" class="border rounded p-1">Guardar límites</button>
+        <p id="agenda-report"></p>
+      </div>
     </details>
 
     <!-- FILA 2: LAS 8 PESTAÑAS PRINCIPALES ESTILO CARPETA CLÁSICA (#E6D595)        -->

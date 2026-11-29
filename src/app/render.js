@@ -1,3 +1,7 @@
+import { programmeIds, ensureProgramme } from '../features/programme/rules.js';
+import { renderEvents } from '../features/events/view.js';
+import { renderParty } from '../features/party/view.js';
+import { renderSuccession } from '../features/career/succession-view.js';
 import { renderAgenda } from './agenda.js';
 import { GAME_STATE } from './state.js';
 import { renderStaffPanel, staffTotals } from '../features/campaign/staff.js';
@@ -17,6 +21,10 @@ import { renderPublicOpinionTable } from '../features/electorate/opinion.js';
 import { clp, element } from '../shared/dom.js';
 
 function refreshCampaign() {
+  ensureProgramme(GAME_STATE.player);
+  renderEvents(GAME_STATE);
+  renderParty(GAME_STATE);
+  renderSuccession(GAME_STATE);
   renderPlayerStats();
   renderLocalElection();
   renderCampaign(GAME_STATE, activeElection());
@@ -59,6 +67,10 @@ function renderPlayerStats() {
 }
 
 const renderAll = function() {
+  ensureProgramme(GAME_STATE.player);
+  renderEvents(GAME_STATE);
+  renderParty(GAME_STATE);
+  renderSuccession(GAME_STATE);
   renderPlayerStats();
   renderStaffPanel();
   renderContiguousMap();
@@ -70,7 +82,7 @@ const renderAll = function() {
   renderElectoralPactsCatalog();
   renderDHondtD3Visualization();
   renderProfileAttributes();
-  updateCompass('profile', GAME_STATE.player.corePolicies);
+  updateCompass('profile', programmeIds(GAME_STATE.player));
   renderCareer();
   renderLocalElection();
   renderCampaign(GAME_STATE, activeElection());

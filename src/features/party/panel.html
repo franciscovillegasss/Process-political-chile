@@ -1,0 +1,13 @@
+<section class="border rounded bg-white p-3 space-y-2">
+  <h3 class="font-bold">Organización, facciones y coaliciones</h3>
+  <p id="party-status" class="text-sm"></p>
+  <button onclick="window.partyMeeting()" class="border rounded p-2 text-xs">Trabajo interno o red cívica (8 h · cada cuatro semanas)</button>
+  <label class="text-xs">Facción <select id="party-faction" class="border rounded p-1"></select></label>
+  <button onclick="window.changeFaction()" class="border rounded p-2 text-xs">Cambiar facción (8 h · 2 PP)</button>
+  <div class="flex flex-wrap gap-2 text-xs">
+    <label>Bancada <select id="coalition-bloc" class="border rounded p-1"></select></label>
+    <label>Tema <select id="coalition-issue" class="border rounded p-1"></select></label>
+    <button onclick="window.negotiateCoalition()" class="border rounded p-2">Negociar coalición (12 h · 5 PP · influencia 15+)</button>
+  </div>
+  <p id="coalition-history" class="text-xs whitespace-pre-line"></p>
+</section>

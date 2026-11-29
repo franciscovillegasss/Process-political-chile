@@ -35,6 +35,7 @@ function renderRunoff() {
 
 function renderLocalElection() {
   const { localElection, localManagement, year, week, player } = GAME_STATE;
+  element('replay-broadcast').classList.toggle('hidden', !GAME_STATE.lastBroadcast);
   const votingWeek = electionWeek(year);
   const cycle = cycleOffices(year, player.region).filter(([id]) => profileAllows(GAME_STATE.profile, player.region, id));
   const eligible = eligibleOffices(player, year);

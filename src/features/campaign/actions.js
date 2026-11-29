@@ -1,3 +1,4 @@
+import { priorityRevision, applyPriority, programmeIds } from '../programme/rules.js';
 import { POLL_TYPES, samplePoll } from './polling.js';
 import { campaignPayment } from './funding.js';
 import { localContactDiscount, recordLocalContact, recordMobilization } from '../territory/rules.js';
@@ -10,7 +11,7 @@ import { POLICIES_CATALOG } from '../character/programs.js';
 import { updateCompass } from '../character/compass.js';
 import { activeElection, requireElection } from '../elections/actions.js';
 import { LOCAL_ACTIONS, electionField } from '../elections/rules.js';
-import { campaignClimate, messageImpact, policyUrgency } from '../electorate/rules.js';
+import { campaignClimate, messageImpact } from '../electorate/rules.js';
 import { clp, element, showToast, warn } from '../../shared/dom.js';
 
 function reportCampaign(title, detail) {
@@ -113,37 +114,17 @@ const promotePolicy = function(id) {
 };
 
 const revisePolicy = function() {
-  const election = activeElection();
-  const { player, week, year, campaign } = GAME_STATE;
   const previous = element('revision-current').value;
   const replacement = element('revision-new').value;
-  const oldPolicy = POLICIES_CATALOG.find(policy => policy.id === previous);
-  const newPolicy = POLICIES_CATALOG.find(policy => policy.id === replacement);
-  const slot = player.corePolicies.indexOf(previous);
-  if (slot < 0 || player.corePolicies.includes(replacement) || !oldPolicy || !newPolicy) {
-    return warn('Elige un eje nuevo y uno de tus tres compromisos para reemplazar.');
-  }
-  const tick = calendarWeek({ year, week });
-  if (campaign.lastProgramChange === tick) return warn('Puedes revisar un eje por semana.');
-  const timely = policyUrgency(GAME_STATE, oldPolicy.issue) < 0.55 &&
-    policyUrgency(GAME_STATE, newPolicy.issue) >= 0.75;
-  if (!timely && election?.lastRevision && week - election.lastRevision < 4) {
-    return warn('Los cambios ordinarios se pueden hacer cada cuatro semanas. Puedes adaptar ahora un eje poco urgente a una prioridad alta.');
-  }
-  if (!pay({ hours: timely ? 4 : 12, points: election && !timely ? 3 : 0 })) return;
-  campaign.lastProgramChange = tick;
-  player.corePolicies[slot] = replacement;
-  if (election) {
-    election.messages[previous] = 0;
-    if (!timely) {
-      election.lastRevision = week;
-      election.revisions++;
-    }
-  }
-  updateCompass('profile', player.corePolicies);
-  reportCampaign('Programa actualizado', timely
-    ? 'Adaptación a la agenda pública · 4 h, sin costo de credibilidad.'
-    : election ? 'El nuevo eje entra en vigor. El cambio resta confianza durante esta elección.' : 'El nuevo eje queda disponible para tu próxima campaña.');
+  const revision = priorityRevision(GAME_STATE, previous, replacement);
+  if (revision.error) return warn(revision.error);
+  if (revision.changesConviction && programmeIds(GAME_STATE.player).length >= 18) return warn('Retira una propuesta del programa antes de adoptar otra.');
+  if (!pay(revision)) return;
+  applyPriority(GAME_STATE, previous, replacement, revision.changesConviction);
+  updateCompass('profile', programmeIds(GAME_STATE.player));
+  reportCampaign('Prioridades actualizadas', revision.changesConviction
+    ? 'Adoptaste una posición nueva. Durante la campaña esto consume PP y afecta la confianza.'
+    : 'Reordenaste tu campaña dentro del programa. Mantienes tus convicciones y las promesas del mandato.');
 };
 
 const manageVolunteers = function(action) {

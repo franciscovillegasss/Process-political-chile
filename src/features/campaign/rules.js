@@ -38,7 +38,7 @@ export const METRICS = [
 
 export function initialCampaign() {
   return {
-    radio: 0, video: 0, policy: 0, digital: 0, palomas: 0, fundraising: 0, donorFatigue: 0, lastCommunity: -100, lastProgramChange: -100, rested: false, focus: -1, trained: 0, mobilized: 0, policyWeek: 0,
+    radio: 0, video: 0, policy: 0, digital: 0, palomas: 0, fundraising: 0, donorFatigue: 0, lastCommunity: -100, lastProgramChange: -100, lastConvictionChange: -100, rested: false, focus: -1, trained: 0, mobilized: 0, policyWeek: 0,
     contactYear: 0, contacts: { vecinos: 0, productivo: 0, civico: 0 },
     polls: [], activity: [],
     actionUses: { puerta_a_puerta: 0, cabildo: 0, prensa: 0 },

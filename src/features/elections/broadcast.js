@@ -1,16 +1,17 @@
+import { GAME_STATE } from '../../app/state.js';
 import { switchMainView } from '../../ui/navigation.js';
 import { BROADCAST_MS, tallyFrame } from './broadcast-rules.js';
 import { element } from '../../shared/dom.js';
 
-let lastReport;
+let activeTimer;
 const number = value => value.toLocaleString('es-CL');
 
 export function replayBroadcast() {
-  if (lastReport) showElectionBroadcast(lastReport);
+  if (GAME_STATE.lastBroadcast) showElectionBroadcast(GAME_STATE.lastBroadcast);
 }
 
 export function showElectionBroadcast(report) {
-  lastReport = report;
+  GAME_STATE.lastBroadcast = report;
   element('replay-broadcast').classList.remove('hidden');
   const dialog = element('election-tv');
   if (dialog.open) return;
@@ -33,7 +34,7 @@ export function showElectionBroadcast(report) {
 
   function paint() {
     const tick = complete ? BROADCAST_MS : elapsed + (paused ? 0 : performance.now() - started);
-    const { total, progress, rows: frame } = tallyFrame(report.candidates, tick);
+    const { total, progress, rows: frame, units } = tallyFrame(report.candidates, tick, report.units);
     const done = tick >= BROADCAST_MS;
     const count = Math.floor(progress * 100);
     element('tv-progress').value = count;
@@ -57,13 +58,14 @@ export function showElectionBroadcast(report) {
       article.append(label, bar);
       return article;
     }));
+    element('tv-units').textContent = units.map(unit => `${unit.name}: ${number(unit.counted)} / ${number(unit.votes)}`).join(' · ');
     if (done) {
       complete = true;
       clearInterval(timer);
       pause.disabled = true;
       finish.textContent = 'Cerrar transmisión';
-      element('tv-result').textContent = report.summary;
-      desk.classList.toggle('hidden', !report.won);
+      element('tv-result').textContent = [report.summary, ...(report.otherResults ?? [])].join('\n');
+      desk.classList.toggle('hidden', !report.won || (report.owner && report.owner !== GAME_STATE.player.name) || !GAME_STATE.player.officeId);
     }
   }
 
@@ -79,8 +81,15 @@ export function showElectionBroadcast(report) {
     if (complete) dialog.close();
     else { complete = true; paint(); }
   };
-  dialog.onclose = () => clearInterval(timer);
+  dialog.onclose = () => { if (!dialog.open) clearInterval(timer); };
   dialog.showModal();
   paint();
   timer = setInterval(paint, 400);
+  activeTimer = timer;
+}
+
+
+export function resetBroadcast() {
+  clearInterval(activeTimer);
+  element('election-tv').close();
 }

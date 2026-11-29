@@ -1,6 +1,11 @@
+import { chooseCareerOption } from './features/career/succession-view.js';
+import { partyMeeting, seekNomination, negotiateCoalition, changeFaction } from './features/party/actions.js';
+import { respondToEvent } from './features/events/actions.js';
+import { meetPolitician, backPolitician } from './features/world/actions.js';
+import { adoptProgramme, editProgramme } from './features/programme/actions.js';
 import { startGovernmentProject, negotiateGovernment, voteGovernment, implementGovernment, withdrawGovernment, financePublicService } from './features/career/governance.js';
 import { replayBroadcast } from './features/elections/broadcast.js';
-import { setAgendaPlan } from './app/agenda.js';
+import { setAgendaPlan, configureAgenda } from './app/agenda.js';
 import { renderAll } from './app/render.js';
 import { advanceTurn } from './app/turn.js';
 import { buildPoliticalCapital, commissionPoll, executeCampaignAction, fundraiseAction, launchAdCampaign, manageVolunteers, meetContact, personalContribution, promotePolicy, restPolitician, revisePolicy } from './features/campaign/actions.js';
@@ -27,6 +32,10 @@ import './ui/styles.css';
 import './ui/shell.css';
 
 Object.assign(window, {
+  chooseCareerOption,
+  partyMeeting, seekNomination, negotiateCoalition, changeFaction, respondToEvent,
+  meetPolitician, backPolitician,
+  adoptProgramme, editProgramme,
   startGovernmentProject, negotiateGovernment, voteGovernment, implementGovernment, withdrawGovernment, financePublicService,
   registerCandidate,
   resolvePendingElection,
@@ -96,6 +105,7 @@ Object.assign(window, {
   resetGameConfirm,
   recoverGame,
   setAgendaPlan,
+  configureAgenda,
   dismissNotice,
   showToast
 });

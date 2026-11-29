@@ -1,3 +1,5 @@
+import { resetBroadcast } from '../elections/broadcast.js';
+import { ensureProgramme } from '../programme/rules.js';
 import { profileAllows } from '../elections/rm-profile.js';
 import { CHILE_GEO } from '../../shared/geography.js';
 import { CHILE_PARTIES } from '../../shared/parties.js';
@@ -119,6 +121,7 @@ const finishFullCharacterCreation = function() {
   GAME_STATE.player.officeId = officeVal === 'none' ? '' : officeVal;
   GAME_STATE.player.currentOffice = officeTitle(GAME_STATE.player.officeId, GAME_STATE.player);
   GAME_STATE.player.corePolicies = [...draft.p2SelectedPolicies];
+  ensureProgramme(GAME_STATE.player);
   if (GAME_STATE.player.officeId) {
     openMandate(GAME_STATE);
     GAME_STATE.localManagement = 'pending';
@@ -134,6 +137,7 @@ const finishFullCharacterCreation = function() {
 };
 
 const openNewGameWizard = function() {
+  resetBroadcast();
   document.getElementById('dropdown-session-menu').classList.add('hidden');
   resetDraft();
   dismissNotice();

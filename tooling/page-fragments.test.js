@@ -24,3 +24,8 @@ test('inline controls are registered by the browser entry point', () => {
     assert.match(registry, new RegExp(`\\b${name}\\b`), `Missing handler: ${name}`);
   }
 });
+
+test('nested feature fragments are assembled before handler validation', () => {
+  assert.ok(html.includes('id="party-status"'));
+  assert.equal(html.includes('<!-- include:'), false);
+});

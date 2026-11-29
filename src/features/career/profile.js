@@ -1,3 +1,5 @@
+import { successorPreview } from './succession.js';
+import { syncPlayerOffice } from '../world/rules.js';
 import { profileAllows } from '../elections/rm-profile.js';
 import { renderAll } from '../../app/render.js';
 import { GAME_STATE } from '../../app/state.js';
@@ -10,12 +12,27 @@ import { element, showToast, warn } from '../../shared/dom.js';
 function retire() {
   const { player, year } = GAME_STATE;
   recordCareer(GAME_STATE, 'Retiro', `${player.name} deja la primera línea a los ${player.age} años.`);
+  const next = successorPreview(GAME_STATE);
   giveUpOffice(GAME_STATE);
   const heir = element('successor-name').value.trim().slice(0, 60) || `${player.name.split(' ')[0]} ${player.name.split(' ').at(-1)} (${year})`;
   Object.assign(player, { name: heir, age: 25, approval: 52, politicalPoints: 20,
-    nameRecognition: Math.round(player.nameRecognition * 0.4), funds: Math.round(3_000_000 + player.funds * 0.25), hiredStaffIds: [], hours: 60, maxHours: 60, personalFunds: 2_000_000 });
+    nameRecognition: next.recognition, funds: next.funds, attributes: next.attributes, corePolicies: next.policies, hiredStaffIds: [], hours: 60, maxHours: 60, personalFunds: 2_000_000 });
   GAME_STATE.campaign = initialCampaign();
-  GAME_STATE.volunteers = Math.max(30, Math.floor(GAME_STATE.volunteers / 2));
+  GAME_STATE.volunteers = next.volunteers;
+  GAME_STATE.party.influence = next.influence;
+  GAME_STATE.party.loyalty = 50;
+  GAME_STATE.party.backed = [];
+  GAME_STATE.party.successfulAllies = 0;
+  GAME_STATE.party.coalitions = [];
+  GAME_STATE.party.endorsementYear = 0;
+  GAME_STATE.party.primaries = [];
+  GAME_STATE.party.lastMeeting = -100;
+  GAME_STATE.party.lastFaction = -100;
+  for (const person of Object.values(GAME_STATE.world?.people ?? {})) {
+    person.relation = Math.round(person.relation * next.relations);
+    person.lastMeeting = -100;
+  }
+  syncPlayerOffice(GAME_STATE);
   recordCareer(GAME_STATE, 'Sucesión', `${heir} continúa la trayectoria política de la familia.`);
   element('successor-name').value = '';
   renderAll();
@@ -23,7 +40,7 @@ function retire() {
 }
 
 const retirePolitician = function() {
-  if (GAME_STATE.player.age < 70 || activeElection()) return warn('El retiro voluntario está disponible desde los 70 años entre campañas.');
+  if (GAME_STATE.player.age < 70 || activeElection() || GAME_STATE.localElection?.pendingSummary) return warn('El retiro voluntario está disponible desde los 70 años entre campañas.');
   retire();
 };
 
@@ -38,7 +55,7 @@ function renderCareer() {
 }
 
 const changeDomicile = function() {
-  if (GAME_STATE.player.officeId || activeElection()) return warn('Puedes cambiar de domicilio entre mandatos y fuera de campaña.');
+  if (GAME_STATE.player.officeId || activeElection() || GAME_STATE.localElection?.pendingSummary) return warn('Puedes cambiar de domicilio entre mandatos y fuera de campaña.');
   const select = element('domicile-select');
   if (!select.value) return warn('Selecciona tu nuevo domicilio.');
   const [region, district, commune] = JSON.parse(select.value);

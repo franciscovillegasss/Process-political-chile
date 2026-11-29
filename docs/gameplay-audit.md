@@ -9,6 +9,12 @@ La recuperación de PP permite volver a competir tras perder. Los costos de camp
 - **Segunda vuelta.** El escrutinio conserva la base de la primera votación. La cercanía programática y los respaldos negociados redistribuyen el apoyo de cada candidatura eliminada entre ambos finalistas y la abstención. El resultado separa esa transferencia del apoyo nuevo.
 - **Memoria comunal.** Campaña → Resumen muestra las prioridades, los contactos, la movilización y las obras de la comuna. Las prioridades iniciales son sintéticas y reproducibles. Las obras alivian la necesidad correspondiente y cuentan como historial electoral durante seis años. Los contactos duran hasta ocho años y la movilización se desgasta.
 
+## Continuación de la auditoría
+
+El mundo político conserva autoridades, elecciones, carreras, relaciones y relevos. Los rivales tienen presupuesto y estrategia semanal. El programa amplio se distingue de las tres prioridades de campaña. Facciones, respaldo interno, coaliciones, candidatos aliados y relaciones influyen en recursos o gobernabilidad. Las crisis y debates dejan resultados, la agenda responde al contexto, y sucesión y objetivos permiten trayectorias distintas. La delegación tiene límites de gasto y pausas configurables. Las series macroeconómicas, las tendencias de encuestas y las mesas de la transmisión explican la evolución del escenario.
+
+Las reglas electorales se separaron en ciclo, asignación, campo y conteo. Las vistas de campaña se separaron por pestaña. El guardado delega las validaciones a los procesos correspondientes y conserva los formatos anteriores. El mapa de revisión y las pruebas por proceso están en `README.md`.
+
 ## Hallazgos de la auditoría original
 
 | Prioridad | Hallazgo | Cambio propuesto y criterio de aceptación |

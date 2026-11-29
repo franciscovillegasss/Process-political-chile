@@ -1,3 +1,4 @@
+import { programmeIds } from '../programme/rules.js';
 import { renderLegislativeHistory } from '../congress/chambers.js';
 import { GAME_STATE, pay } from '../../app/state.js';
 import { element, clp, warn } from '../../shared/dom.js';
@@ -16,7 +17,7 @@ export const usesMunicipalCircuit = state => state.profile === RM_PROFILE &&
 
 export function startGovernmentProject() {
   const { mandate, player } = GAME_STATE;
-  const policy = POLICIES_CATALOG.find(item => item.id === element('gov-policy').value && player.corePolicies.includes(item.id));
+  const policy = POLICIES_CATALOG.find(item => item.id === element('gov-policy').value && programmeIds(player).includes(item.id));
   if (!mandate || mandate.project || !policy || usesMunicipalCircuit(GAME_STATE)) return warn('Necesitas un expediente libre y un eje de tu programa.');
   const project = newGovernmentProject(GAME_STATE, policy);
   if (mandate.budget < projectTerms(project).cost) return warn('El saldo público no alcanza para esta propuesta.');
@@ -143,7 +144,7 @@ export function renderGovernance() {
   element('gov-fund-service').disabled = availablePublicBudget(GAME_STATE) < SERVICE_COST;
   element('gov-fund-service').title = 'Los recursos autorizados para un proyecto quedan reservados para su ejecución.';
   if (!modern) return;
-  fillSelect('gov-policy', POLICIES_CATALOG.filter(policy => player.corePolicies.includes(policy.id))
+  fillSelect('gov-policy', POLICIES_CATALOG.filter(policy => programmeIds(player).includes(policy.id))
     .map(policy => [policy.id, policy.name]));
   fillSelect('gov-bloc', GOVERNMENT_BLOCS.map(bloc => [bloc.id,
     `${bloc.name} · ${bloc.concession} · +${clp(bloc.surcharge)} · +${bloc.delay} sem.`]));

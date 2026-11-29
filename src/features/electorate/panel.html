@@ -2,9 +2,14 @@
       <div id="view-metrics" class="main-view hidden h-full space-y-3">
         <div class="bg-white border border-[#A89E88] p-4 rounded shadow-2xs space-y-3">
           <h3 class="font-extrabold text-sm text-slate-900 uppercase border-b pb-2">Macroeconomía y Variables Sociales de Chile</h3>
-          <p class="text-xs text-stone-600">Datos simulados. Los indicadores se actualizan cada cuatro semanas. La agenda pública cambia cada ocho y la situación económica también mueve la urgencia de cada tema.</p>
+          <p class="text-xs text-stone-600">Datos simulados. Los indicadores se actualizan cada cuatro semanas. La agenda responde a los servicios, la economía y los acontecimientos. Las autoridades simuladas también ejecutan prioridades.</p>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="macro-metrics-grid"></div>
           <p id="macro-agenda" class="text-sm font-bold"></p>
           <p id="macro-priorities" class="text-sm font-bold text-blue-950"></p>
         </div>
+        <section class="border rounded bg-white p-3 space-y-2">
+          <h3 class="font-bold">Evolución del escenario</h3>
+          <svg id="metric-history" viewBox="0 0 600 120" role="img" aria-label="Tendencias de inflación, crecimiento, desempleo y victimización" class="w-full max-h-48"></svg>
+          <p id="metric-history-detail" class="text-xs"></p>
+        </section>
       </div>

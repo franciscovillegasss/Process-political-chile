@@ -1,3 +1,4 @@
+import { municipalComposition } from '../world/rules.js';
 import { updatePromises } from './promises.js';
 import { renderGovernance, usesMunicipalCircuit, startGovernmentProject, negotiateGovernment, voteGovernment, withdrawGovernment } from './governance.js';
 import { renderOfficeDesk } from './office-desk.js';
@@ -9,7 +10,6 @@ import { reportCampaign } from '../campaign/actions.js';
 import { PROJECT_COST, calendarWeek, recordCareer } from './rules.js';
 import { POLICIES_CATALOG } from '../character/programs.js';
 import { renderLegislativeHistory } from '../congress/chambers.js';
-import { OFFICES } from '../elections/rules.js';
 import { renderLocalElection } from '../elections/view.js';
 import { policyUrgency } from '../electorate/rules.js';
 import { clp, element, warn } from '../../shared/dom.js';
@@ -49,7 +49,8 @@ function voteMunicipal() {
   }
   if (!pay({ hours: 8 })) return;
   const seats = profileSeats(RM_PROFILE, player, 'concejal');
-  const vote = councilDecision(project, seats, mandate.budget);
+  const composition = municipalComposition(GAME_STATE);
+  const vote = councilDecision(project, seats, mandate.budget, composition);
   project.lastVote = project.concessions.length;
   const detail = `${vote.yes}/${seats} votos, se requieren ${vote.required}. ${vote.votes.map(bloc => `${bloc.name}: ${bloc.seats} ${bloc.yes ? 'a favor' : 'en contra'}`).join(' · ')}.`;
   recordCareer(GAME_STATE, 'Acuerdo del concejo', `${vote.approved ? 'Aprobado' : 'Rechazado'} · ${project.name} · ${detail}`);
@@ -59,6 +60,7 @@ function voteMunicipal() {
     return reportCampaign('Proyecto rechazado', `${detail} ${cause}`);
   }
   updatePromises(GAME_STATE, project, 'progress');
+  if (composition) project.voteComposition = composition;
   project.status = 'authorized';
   project.relevant = policyUrgency(GAME_STATE, project.issue) >= 0.75;
   reportCampaign('Acuerdo del concejo', `${detail} Alcaldía iniciará la ejecución en el siguiente turno.`);

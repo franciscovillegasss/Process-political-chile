@@ -33,9 +33,18 @@
             </div>
           </div>
         </div>
+        <!-- include: src/features/party/panel.html -->
         <section class="bg-white border border-stone-300 p-4 rounded space-y-2">
           <h3 class="font-bold">Trayectoria y sucesión</h3>
           <p class="text-xs">Retiro voluntario desde los 70 años fuera de campaña. A los 95, la carrera continúa con un sucesor.</p>
+          <label class="text-xs">Objetivo <select id="career-goal" onchange="window.chooseCareerOption('goal', this.value)" class="border rounded p-1">
+            <option value="local">Legado municipal</option><option value="reforms">Cumplir tres compromisos</option><option value="executive">Llegar a la Presidencia</option><option value="allies">Construir un equipo electo</option>
+          </select></label>
+          <p id="career-goal-progress" class="text-xs"></p>
+          <label class="text-xs">Perfil sucesor <select id="successor-style" onchange="window.chooseCareerOption('successorStyle', this.value)" class="border rounded p-1">
+            <option value="territorial">Dirigente territorial</option><option value="technical">Perfil técnico</option><option value="organizer">Organizador político</option>
+          </select></label>
+          <p id="successor-preview" class="text-xs"></p>
           <label class="text-xs">Nombre del sucesor <input id="successor-name" maxlength="60" class="border rounded p-1"></label>
           <button onclick="window.retirePolitician()" class="px-2 py-1 bg-blue-800 text-white rounded">Iniciar sucesión</button>
           <ol id="career-timeline" class="max-h-80 overflow-auto text-xs space-y-1"></ol>

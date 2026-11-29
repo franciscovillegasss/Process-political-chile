@@ -20,3 +20,15 @@ test('partial counts are independent of candidate array order', () => {
   const after = tallyFrame(candidates, 45_000);
   for (const row of before.rows) assert.ok(after.rows.find(other => other.name === row.name).counted >= row.counted);
 });
+
+
+test('named counting units reconcile with candidate totals throughout the broadcast', () => {
+  const candidates = [{ name: 'A', votes: 301 }, { name: 'B', votes: 699 }];
+  const units = ['Centro', 'Norte', 'Sur'];
+  for (const tick of [0, 15000, 30000, 45000, 60000]) {
+    const frame = tallyFrame(candidates, tick, units);
+    assert.equal(frame.units.reduce((sum, unit) => sum + unit.counted, 0), frame.total);
+    assert.equal(frame.units.reduce((sum, unit) => sum + unit.votes, 0), 1000);
+    assert.ok(frame.units.every(unit => unit.counted <= unit.votes));
+  }
+});

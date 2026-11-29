@@ -21,10 +21,10 @@ export function municipalTerms(project) {
   };
 }
 
-export function councilDecision(project, seats, budget) {
+export function councilDecision(project, seats, budget, composition) {
   const first = Math.floor(seats * COUNCIL_BLOCS[0].shares);
   const second = Math.floor(seats * COUNCIL_BLOCS[1].shares);
-  const counts = [first, second, seats - first - second];
+  const counts = composition ?? [first, second, seats - first - second];
   const votes = COUNCIL_BLOCS.map((bloc, index) => ({
     name: bloc.name, seats: counts[index], yes: bloc.favored === project.municipalId || project.concessions.includes(bloc.id),
   }));
@@ -40,7 +40,7 @@ export function executeCouncilAgreement(state, now, record) {
   if (state.profile !== RM_PROFILE || !['alcalde', 'concejal'].includes(state.player.officeId) ||
       !project?.municipalId || project.status !== 'authorized' || project.lastVote !== project.concessions.length) return false;
   const seats = profileSeats(state.profile, state.player, 'concejal');
-  if (!seats || !councilDecision(project, seats, mandate.budget).approved) return false;
+  if (!seats || !councilDecision(project, seats, mandate.budget, project.voteComposition).approved) return false;
   const { cost, weeks } = municipalTerms(project);
   if (mandate.budget < cost) return false;
   mandate.budget -= cost;

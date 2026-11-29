@@ -1,3 +1,12 @@
+import { PACTS, allocateSeats } from '../features/elections/allocation.js';
+import { simulateAdministrations } from '../features/world/administration.js';
+import { ensureWorld, simulateWorldElections, renewWorld, chamberShares, syncPlayerOffice } from '../features/world/rules.js';
+import { advanceRivals } from '../features/world/people.js';
+import { advanceParty } from '../features/party/rules.js';
+import { advanceEvents } from '../features/events/rules.js';
+import { advanceSociety } from '../features/electorate/society.js';
+import { campaignClimate } from '../features/electorate/rules.js';
+import { completeCareerGoal, CAREER_GOALS } from '../features/career/succession.js';
 import { advancePublicBudget, enactGovernmentProject, EXECUTIVES } from '../features/career/governance-rules.js';
 import { showElectionBroadcast } from '../features/elections/broadcast.js';
 import { grantCampaignWeek } from '../features/campaign/funding.js';
@@ -21,6 +30,7 @@ import { showToast } from '../shared/dom.js';
 import { switchMainView } from '../ui/navigation.js';
 
 function runWeeks(weeksToAdvance) {
+  ensureWorld(GAME_STATE);
   const count = [1, 4].includes(weeksToAdvance) ? weeksToAdvance : 1;
   const previousAgenda = publicAgenda(GAME_STATE);
   let announced = false;
@@ -34,6 +44,7 @@ function runWeeks(weeksToAdvance) {
       GAME_STATE.year += 1;
       GAME_STATE.player.age += 1;
       renewRoster(GAME_STATE);
+      renewWorld(GAME_STATE);
       GAME_STATE.newsFeed.unshift({ date: `Enero ${GAME_STATE.year}`, source: 'Crónica de la simulación',
         title: `Comienza el año político. Agenda pública: ${publicAgenda(GAME_STATE).title}.` });
       GAME_STATE.newsFeed.length = Math.min(36, GAME_STATE.newsFeed.length);
@@ -57,6 +68,11 @@ function runWeeks(weeksToAdvance) {
     GAME_STATE.volunteers = Math.min(VOLUNTEER_LIMIT, GAME_STATE.volunteers + bonuses.bonusVolunteersWeekly);
     const previousMacro = { ...GAME_STATE.macroMetrics };
     weeklyCampaign(GAME_STATE);
+    simulateAdministrations(GAME_STATE);
+    const newEvent = advanceEvents(GAME_STATE);
+    advanceSociety(GAME_STATE);
+    advanceParty(GAME_STATE);
+    advanceRivals(GAME_STATE.localElection, GAME_STATE.week, campaignClimate(GAME_STATE), GAME_STATE.year);
     for (const detail of advancePublicBudget(GAME_STATE)) recordCareer(GAME_STATE, 'Presupuesto', detail);
     if (!EXECUTIVES.includes(player.officeId) && enactGovernmentProject(GAME_STATE, calendarWeek(GAME_STATE))) {
       recordCareer(GAME_STATE, 'Ejecución', `El Ejecutivo inició ${GAME_STATE.mandate.project.name}.`);
@@ -75,6 +91,10 @@ function runWeeks(weeksToAdvance) {
     if (GAME_STATE.localElection?.year === GAME_STATE.year) decayMessages(GAME_STATE.localElection);
     if (GAME_STATE.week % 4 === 0) player.politicalPoints += bonuses.bonusPPMonthly;
 
+    if (GAME_STATE.week % 4 === 0) {
+      GAME_STATE.metricsHistory.push({ year: GAME_STATE.year, week: GAME_STATE.week, ...GAME_STATE.macroMetrics });
+      GAME_STATE.metricsHistory = GAME_STATE.metricsHistory.slice(-104);
+    }
     const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const mIdx = Math.min(11, Math.floor((GAME_STATE.week - 1) / 4.33));
     GAME_STATE.month = months[mIdx];
@@ -83,12 +103,32 @@ function runWeeks(weeksToAdvance) {
     if (votingWeek && [registrationWeek, votingWeek, runoffWeek].includes(GAME_STATE.week)) {
       if (GAME_STATE.week === votingWeek || GAME_STATE.week === runoffWeek) {
         broadcast = resolveElection();
+        simulateWorldElections(GAME_STATE);
+        if (broadcast) broadcast.otherResults = GAME_STATE.world.results[0]?.year === GAME_STATE.year ? GAME_STATE.world.results[0].results.slice(0, 5) : [];
+        syncPlayerOffice(GAME_STATE);
+        if (GAME_STATE.year % 4 === 1) {
+          GAME_STATE.congress.lower = chamberShares(GAME_STATE, 'diputado') ?? GAME_STATE.congress.lower;
+          GAME_STATE.congress.upper = chamberShares(GAME_STATE, 'senador') ?? GAME_STATE.congress.upper;
+          if (broadcast) {
+            for (const [key, total, title] of [['lower', 155, 'Cámara'], ['upper', 50, 'Senado']]) {
+              const lists = PACTS.map(bloc => ({ ...bloc, votes: GAME_STATE.congress[key][bloc.id] }));
+              allocateSeats(lists, total);
+              broadcast.otherResults.push(`${title} · ${lists.map(bloc => `${bloc.name} ${bloc.seats}`).join(' · ')}`);
+            }
+          }
+        }
         grantCampaignWeek(activeElection(), GAME_STATE.week);
         if (GAME_STATE.localElection.result) showToast('Escrutinio electoral', 'El resultado está disponible en Elecciones.', 'info');
         else showToast('Segunda vuelta', GAME_STATE.localElection.firstRound, 'info');
         renderPoliticiansDirectory();
       } else showToast('Inscripciones abiertas', 'Elige un cargo en Elecciones para iniciar tu campaña.', 'info');
       switchMainView('view-elections');
+      announced = true;
+      break;
+    }
+    if (newEvent && GAME_STATE.delegation.pauseEvents) {
+      GAME_STATE.delegation.lastReport = 'Delegación en pausa por un acontecimiento pendiente.';
+      showToast('Acontecimiento pendiente', GAME_STATE.events.active.title, 'warning');
       announced = true;
       break;
     }
@@ -101,6 +141,7 @@ function runWeeks(weeksToAdvance) {
     runAgendaPlan();
   }
 
+  if (completeCareerGoal(GAME_STATE)) recordCareer(GAME_STATE, 'Objetivo', `${CAREER_GOALS[GAME_STATE.careerOptions.goal].name} completado · +10 PP.`);
   const agenda = publicAgenda(GAME_STATE);
   if (!announced && !payrollWarning && agenda !== previousAgenda) showToast('Cambió la agenda pública', `${agenda.title}. Revisa el efecto en tus tres ejes.`);
   refreshCampaign();
@@ -123,9 +164,11 @@ function advanceTurn(weeksToAdvance = 1, event) {
   const previous = structuredClone(GAME_STATE);
   try {
     const broadcast = runWeeks(weeksToAdvance);
+    if (broadcast) GAME_STATE.lastBroadcast = broadcast;
     if (GAME_STATE.profile === RM_PROFILE) localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(GAME_STATE));
     if (event?.isTrusted && broadcast) showElectionBroadcast(broadcast);
-  } catch {
+  } catch (error) {
+    console.error('No se confirmó el turno', error);
     replaceState(previous);
     renderAll();
     showToast('Turno sin confirmar', 'Se conservó el estado anterior. Revisa el almacenamiento antes de reintentar.', 'error');

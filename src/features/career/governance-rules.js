@@ -1,3 +1,4 @@
+import { partyBloc, chamberShares } from '../world/rules.js';
 import { municipalTerms } from './municipal.js';
 import { PACTS, allocateSeats } from '../elections/rules.js';
 import { POLICIES_CATALOG } from '../character/programs.js';
@@ -39,12 +40,15 @@ export function governmentVote(state, project) {
   const config = INSTITUTIONS[project.office];
   const chamber = projectChamber(project);
   const total = isBicameral(project.office) ? (chamber === 'senado' ? 50 : 155) : config.seats;
-  const shares = chamber === 'senado' ? state.congress.upper : state.congress.lower;
+  const shares = ['core', 'gobernador'].includes(project.office) ? chamberShares(state, 'core', state.player.region) ?? state.congress.lower
+    : ['concejal', 'alcalde'].includes(project.office) ? chamberShares(state, 'concejal', state.player.commune) ?? state.congress.lower
+      : chamber === 'senado' ? state.congress.upper : state.congress.lower;
   const groups = GOVERNMENT_BLOCS.map(bloc => ({ ...bloc, votes: Math.round(shares[bloc.id] * 100) }));
   allocateSeats(groups, total);
   const policy = POLICIES_CATALOG.find(item => item.id === project.policyId);
+  const relations = Object.values(state.world?.people ?? {}).filter(person => person.office && person.relation >= 20);
   const votes = groups.map(bloc => ({ ...bloc, yes: project.agreements.includes(bloc.id) ||
-    Math.abs(bloc.economy - policy.economy) + Math.abs(bloc.authority - policy.authority) <= 2.1 }));
+    Math.abs(bloc.economy - policy.economy) + Math.abs(bloc.authority - policy.authority) <= (relations.some(person => partyBloc(person.party) === bloc.id) ? 2.8 : 2.1) }));
   const yes = votes.filter(bloc => bloc.yes).reduce((sum, bloc) => sum + bloc.seats, 0);
   return { yes, total, required: Math.floor(total / 2) + 1, votes,
     approved: yes > total / 2 && state.mandate.budget >= projectTerms(project).cost,
@@ -59,7 +63,7 @@ export function voteSignature(state, project) {
 export function newGovernmentProject(state, policy) {
   return { government: true, office: state.player.officeId, policyId: policy.id,
     name: `${INSTITUTIONS[state.player.officeId].instrument} de ${policy.issue.toLowerCase()}`,
-    issue: policy.issue, status: 'proposal', agreements: [], approvals: [], lastVote: '', due: 0, relevant: false };
+    issue: policy.issue, status: 'proposal', agreements: (state.party?.coalitions ?? []).filter(deal => deal.issue === policy.issue && deal.until > state.year * 52 + state.week).map(deal => deal.bloc), approvals: [], lastVote: '', due: 0, relevant: false };
 }
 
 export function enactGovernmentProject(state, now) {

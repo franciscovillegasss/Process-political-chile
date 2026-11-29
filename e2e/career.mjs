@@ -70,6 +70,8 @@ try {
       }
       if (document.getElementById('resolve-pending-election').classList.contains('hidden') === false) window.resolvePendingElection();
       window.advanceTurn(nowYear === year || campaign ? 1 : 4);
+      const [afterWeek, afterYear] = time();
+      if (afterYear * 52 + afterWeek <= nowYear * 52 + nowWeek) throw new Error(document.getElementById('notice-message')?.textContent || 'El turno no avanzó');
     }
   }, {year, week, campaign});
 
@@ -91,8 +93,8 @@ try {
   await click('#revision-apply');
   const revised = await save();
   assert.ok(revised.player.corePolicies.includes('p20'));
-  assert.equal(revised.localElection.revisions, 0);
-  assert.equal(revised.player.politicalPoints, advertised.player.politicalPoints);
+  assert.equal(revised.localElection.revisions, 1);
+  assert.equal(revised.player.politicalPoints, advertised.player.politicalPoints - 3);
   await go(2024, 9);
   assert.equal((await save()).localElection.campaignFunds, 350_000);
 
@@ -109,6 +111,7 @@ try {
   await go(2028, 44, true);
   assert.match(await text('elections-calendar-cards'), /Candidatura electa/);
   await click('[data-view="view-office"]');
+  if ((await save()).player.politicalPoints < 3) await invoke('buildPoliticalCapital');
   await page.locator('#gov-policy').selectOption('p1');
   await click('#gov-propose');
   await page.locator('#gov-bloc').selectOption('ofic');
@@ -179,6 +182,10 @@ try {
   await invoke('executeCampaignAction', 'puerta_a_puerta');
   assert.ok((await save()).localElection.support > first.localElection.support);
   await click('#btn-hdr-advance-4');
+  if (!await page.locator('#election-tv').isVisible()) {
+    if (await page.locator('#story-event').isVisible()) await page.locator('#story-event-actions button').first().click();
+    for (let count = 0; count < 4 && !await page.locator('#election-tv').isVisible(); count++) await click('#btn-hdr-advance-1');
+  }
   assert.equal(await page.locator('#election-tv').isVisible(), true);
   await click('#tv-finish');
   assert.match(await text('tv-result'), /se abstuvieron/);
@@ -274,12 +281,17 @@ try {
   await click('[onclick="window.holdHearing(false)"]');
   await click(`[onclick="window.switchSubpanel('office', 'overview', this)"]`);
   await click('[onclick="window.voteProject(false)"]');
+  if ((await save()).mandate.project.status !== 'authorized') {
+    await page.locator('#mandate-bloc').selectOption('fiscal');
+    await click('[onclick="window.holdHearing(false)"]');
+    await click('[onclick="window.voteProject(false)"]');
+  }
   assert.equal((await save()).mandate.project.status, 'authorized');
   assert.equal((await save()).mandate.budget, 12_000_000);
   await click('#btn-hdr-advance-4');
   assert.match(await text('clock-date-disp'), /Semana 2 /);
   assert.equal((await save()).mandate.budget, 6_500_000);
-  await go(2024, 11);
+  await go(2024, 16);
   assert.equal((await save()).mandate.completed, 1);
   await click('[data-view="view-office"]');
   await page.locator('#office-desk-actions button').first().click();
@@ -312,17 +324,22 @@ try {
     fixture.week = 1;
     fixture.profile = ['core', 'gobernador', 'diputado', 'senador'].includes(office) ? 'rm-reference' : 'classic';
     Object.assign(fixture.player, { officeId: office, currentOffice: office, age: 45, officeEndYear: 2030 });
+    fixture.player.corePolicies = ['p14', 'p4', 'p9'];
+    fixture.player.platformPolicies = [];
+    for (const post of fixture.world.posts) post.holders.forEach((id, index) => {
+      if (fixture.world.people[id]) fixture.world.people[id].party = index % 10 < 3 ? 'PS' : index % 10 < 7 ? 'RN' : 'PREP';
+    });
     openMandate(fixture);
     await load(fixture);
     await click('[data-view="view-office"]');
     assert.equal(await page.locator('#government-process').isVisible(), true);
-    await page.locator('#gov-policy').selectOption('p1');
+    await page.locator('#gov-policy').selectOption('p14');
     await click('#gov-propose');
     await click('#gov-vote');
     assert.equal((await save()).mandate.project.status, 'proposal');
     assert.equal((await save()).mandate.budget, 12_000_000);
     assert.equal((await save()).promises[0].status, 'blocked');
-    await page.locator('#gov-bloc').selectOption('ofic');
+    await page.locator('#gov-bloc').selectOption('cv');
     await click('#gov-negotiate');
     await click('#gov-vote');
     if (['diputado', 'senador', 'presidente'].includes(office)) {

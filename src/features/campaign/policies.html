@@ -2,18 +2,25 @@
         <div id="campaign-panel-policies" class="hidden bg-white border border-[#A89E88] p-4 rounded shadow-2xs space-y-3">
           <div class="flex justify-between items-center border-b pb-2">
             <h3 class="font-extrabold text-sm text-slate-900 uppercase">Tus 3 Políticas Prioritarias de Campaña</h3>
-            <span class="text-xs text-stone-500 font-mono">Definen tu plataforma territorial ante los electores</span>
+            <span class="text-xs text-stone-500 font-mono">Destacan tres propuestas del programa ante los electores</span>
           </div>
           <p id="policy-campaign-help" class="text-xs text-stone-700"></p>
           <p id="campaign-climate" class="text-sm whitespace-pre-line p-2 border border-blue-200 rounded bg-blue-50"></p>
           <div id="player-core-policies-container" class="space-y-2"></div>
           <details id="policy-revision" class="hidden border border-stone-300 rounded p-3 space-y-2">
-            <summary class="font-bold cursor-pointer text-sm">Revisar un compromiso programático</summary>
+            <summary class="font-bold cursor-pointer text-sm">Cambiar las prioridades de campaña</summary>
             <p id="revision-status" class="text-xs text-stone-700"></p>
             <div class="grid gap-2 md:grid-cols-2">
               <label class="text-xs font-bold">Eje actual<select id="revision-current" class="w-full p-2 border rounded font-normal"></select></label>
               <label class="text-xs font-bold">Nuevo eje<select id="revision-new" class="w-full p-2 border rounded font-normal"></select></label>
             </div>
             <button id="revision-apply" type="button" onclick="window.revisePolicy()" class="px-2 py-1 rounded bg-blue-800 text-white text-xs disabled:opacity-50">Aplicar revisión</button>
+          </details>
+          <details class="border rounded p-3 space-y-2">
+            <summary class="font-bold cursor-pointer">Programa y convicciones</summary>
+            <p class="text-xs">El programa inicial se completa con posiciones afines a tus tres ejes. Puedes revisarlo. Los ejes definen el énfasis de la campaña. Cambiar una convicción consume 8 h y 1 PP, o 3 PP durante campaña, cada cuatro semanas.</p>
+            <ul id="programme-list" class="text-xs space-y-1"></ul>
+            <label class="text-xs">Agregar propuesta <select id="programme-add" class="border rounded p-1 max-w-full"></select></label>
+            <button onclick="window.adoptProgramme()" class="rounded bg-blue-800 text-white px-2 py-1 text-xs">Adoptar posición</button>
           </details>
         </div>

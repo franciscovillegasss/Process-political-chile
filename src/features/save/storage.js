@@ -1,3 +1,4 @@
+import { resetBroadcast } from '../elections/broadcast.js';
 import { SAVE_KEY, BACKUP_KEY, CHECKPOINT_KEY, lastIntactCopy, writeManualSave } from './journal.js';
 import { decodeSave } from './codec.js';
 import { renderAll } from '../../app/render.js';
@@ -16,6 +17,7 @@ const saveGameQuick = function() {
 
 function loadState(raw) {
   const next = decodeSave(raw);
+  resetBroadcast();
   const previous = GAME_STATE;
   replaceState(next);
   try {

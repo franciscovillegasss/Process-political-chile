@@ -1,3 +1,8 @@
+import { restoreElection } from './election.js';
+import { restore } from './structure.js';
+import { validateWorld } from '../world/save.js';
+import { validateEvents } from '../events/save.js';
+import { validateParty } from '../party/save.js';
 import { beginPromises } from '../career/promises.js';
 import { validateGovernance } from './governance.js';
 import { CLASSIC_PROFILE, RM_PROFILE, profileAllows, profileSeats } from '../elections/rm-profile.js';
@@ -8,8 +13,7 @@ import { initialState } from '../../app/state.js';
 import { CONTACTS, VOLUNTEER_LIMIT } from '../campaign/rules.js';
 import { newRoster, openMandate } from '../career/rules.js';
 import { POLICIES_CATALOG } from '../character/programs.js';
-import { OFFICES, electionField, electionWeek, registrationWeek } from '../elections/rules.js';
-import { newMessages } from '../electorate/rules.js';
+import { OFFICES, electionField, electionWeek } from '../elections/rules.js';
 import { CHILE_GEO } from '../../shared/geography.js';
 import { CHILE_PARTIES } from '../../shared/parties.js';
 import { STAFF_CATALOG } from '../campaign/staff-catalog.js';
@@ -18,28 +22,13 @@ export function decodeSave(raw) {
   const value = JSON.parse(raw);
   if (value?.schemaVersion !== undefined && ![0, 1].includes(value.schemaVersion)) throw new Error('Versión de partida incompatible');
   const defaults = initialState();
-  function restore(fallback, saved) {
-    if (saved === undefined) return fallback;
-    if (Array.isArray(fallback)) {
-      if (!Array.isArray(saved)) throw new Error('Lista inválida');
-      return saved;
-    }
-    if (fallback && typeof fallback === 'object') {
-      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Objeto inválido');
-      return Object.fromEntries(Object.entries(fallback).map(([key, field]) => [key, restore(field, saved[key])]));
-    }
-    if (fallback !== null && (typeof saved !== typeof fallback || (typeof saved === 'number' && !Number.isFinite(saved)))) {
-      throw new Error('Valor inválido');
-    }
-    return saved;
-  }
   if (!value?.player || typeof value.player.name !== 'string' || !Number.isInteger(value.year) || !Number.isInteger(value.week) ||
       value.week < 1 || value.week > 52) throw new Error('Partida inválida');
   const next = restore(defaults, value);
   next.schemaVersion = 1;
   const { player } = next;
   if (![CLASSIC_PROFILE, RM_PROFILE].includes(next.profile) || !profileAllows(next.profile, player.region, player.officeId) ||
-      !['none','territory','campaign'].includes(next.agendaPlan)) throw new Error('Perfil de escenario inválido');
+      !['none','territory','campaign','balanced'].includes(next.agendaPlan)) throw new Error('Perfil de escenario inválido');
   const bounded = (number, min, max) => Number.isFinite(number) && number >= min && number <= max;
   if (!bounded(next.year, 1900, 9999) || !bounded(player.age, 18, 110) ||
       !bounded(player.funds, 0, Number.MAX_SAFE_INTEGER) || !bounded(player.personalFunds, 0, Number.MAX_SAFE_INTEGER) ||
@@ -59,57 +48,7 @@ export function decodeSave(raw) {
   if (![...next.career, ...next.newsFeed, ...next.legislativeHistory].every(entry => entry && typeof entry === 'object' && !Array.isArray(entry))) {
     throw new Error('Historial inválido');
   }
-  if (next.localElection !== null) {
-    next.localElection = restore({
-      year: 0, office: 'concejal', pact: '', support: 0, campaignFunds: 0, campaignGrantWeek: 0, runoffWeek: 0, runoffRival: 0, runoffSnapshot: null, runoffEndorsements: [], firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '', pendingSummary: '', pendingWeek: 0, resolutionSeed: 0, countedVotes: null,
-    }, next.localElection);
-    if (next.localElection.office && (!profileAllows(next.profile, player.region, next.localElection.office) || !Object.hasOwn(OFFICES, next.localElection.office))) throw new Error('Cargo inválido');
-    const election = next.localElection;
-    if (election.year === next.year && election.result.startsWith('Resultado pendiente')) {
-      election.pendingSummary = election.result;
-      election.pendingWeek = election.runoffWeek || electionWeek(election.year);
-      election.result = '';
-    }
-    if (!Number.isSafeInteger(election.resolutionSeed) || !bounded(election.resolutionSeed, 0, 4294967295) ||
-        !Number.isInteger(election.pendingWeek) || !bounded(election.pendingWeek, 0, next.week) ||
-        Boolean(election.pendingSummary) !== Boolean(election.pendingWeek) ||
-        (election.pendingSummary && (election.result || election.year !== next.year ||
-          election.pendingWeek !== (election.runoffWeek || electionWeek(election.year))))) throw new Error('Recuento inválido');
-    const frozen = election.countedVotes;
-    if (frozen !== null && (!Number.isSafeInteger(frozen?.player) || frozen.player < 0 || !Array.isArray(frozen.rivals) ||
-        !election.office || frozen.rivals.length !== (election.runoffWeek ? 1 : OFFICES[election.office].seats ? 12 : 4) ||
-        new Set(frozen.rivals.map(row => row?.slot)).size !== frozen.rivals.length ||
-        !frozen.rivals.every(row => Number.isInteger(row?.slot) && bounded(row.slot, 0, 11) && Number.isSafeInteger(row.votes) && row.votes >= 0))) throw new Error('Escrutinio inválido');
-    if (!Number.isSafeInteger(election.campaignFunds) || election.campaignFunds < 0 ||
-        !Number.isInteger(election.campaignGrantWeek) || !bounded(election.campaignGrantWeek, 0, 52) ||
-        (election.result && election.campaignFunds)) throw new Error('Aporte electoral inválido');
-    if (election.office && !election.result && !election.pendingSummary && (election.year !== next.year ||
-        next.week < registrationWeek || next.week >= (election.runoffWeek || electionWeek(election.year)))) {
-      throw new Error('Fecha de candidatura inválida');
-    }
-    if (election.runoffWeek && (!['presidente', 'gobernador'].includes(election.office) ||
-      election.runoffWeek !== electionWeek(election.year) + 4 || ![0, 3, 6, 9].includes(election.runoffRival))) {
-      throw new Error('Segunda vuelta inválida');
-    }
-    const slots = [0, 3, 6, 9];
-    const ballots = count => Number.isSafeInteger(count) && count >= 0;
-    const snapshot = election.runoffSnapshot;
-    if (snapshot !== null && (!election.runoffWeek || !ballots(snapshot?.votes) ||
-        !Array.isArray(snapshot.rivals) || snapshot.rivals.length !== slots.length ||
-        !slots.every(slot => snapshot.rivals.some(rival => rival?.slot === slot && ballots(rival.votes))))) {
-      throw new Error('Escrutinio previo inválido');
-    }
-    if (new Set(election.runoffEndorsements).size !== election.runoffEndorsements.length ||
-        !election.runoffEndorsements.every(slot => election.runoffWeek && slots.includes(slot) && slot !== election.runoffRival)) {
-      throw new Error('Respaldos inválidos');
-    }
-    if (!Number.isInteger(election.year) || election.support < 0 || election.support > Number.MAX_SAFE_INTEGER / 100 ||
-        !Number.isInteger(election.revisions) || election.revisions < 0 ||
-        !Number.isInteger(election.lastRevision) || election.lastRevision < 0 || election.lastRevision > 52) {
-      throw new Error('Elección inválida');
-    }
-    for (const id of Object.keys(election.messages)) election.messages[id] = Math.max(0, Math.min(4, election.messages[id]));
-  }
+  restoreElection(next);
   if (!next.player.officeId) {
     const legacyTitle = /^(Concejal|Alcalde|Diputado|Gobernador|Senador|Presidente)\b/.exec(next.player.currentOffice);
     next.player.officeId = legacyTitle?.[1].toLowerCase() || '';
@@ -147,10 +86,12 @@ export function decodeSave(raw) {
         (project.status === 'executing') !== Boolean(project.due) || !Array.isArray(project.concessions) ||
         new Set(project.concessions).size !== project.concessions.length ||
         !project.concessions.every(id => COUNCIL_BLOCS.some(bloc => bloc.id === id))) throw new Error('Expediente municipal inválido');
+    if (project.voteComposition !== undefined && (!Array.isArray(project.voteComposition) || project.voteComposition.length !== 3 ||
+        !project.voteComposition.every(count => Number.isInteger(count) && count >= 0) || project.voteComposition.reduce((sum, count) => sum + count, 0) !== profileSeats(next.profile, player, 'concejal'))) throw new Error('Composición municipal inválida');
     if (project.status !== 'proposal') {
       const seats = profileSeats(next.profile, player, 'concejal');
       const budget = next.mandate.budget + (project.status === 'executing' ? municipalTerms(project).cost : 0);
-      if (project.lastVote !== project.concessions.length || !seats || !councilDecision(project, seats, budget).approved) {
+      if (project.lastVote !== project.concessions.length || !seats || !councilDecision(project, seats, budget, project.voteComposition).approved) {
         throw new Error('Acuerdo del concejo inválido');
       }
     }
@@ -179,6 +120,24 @@ export function decodeSave(raw) {
     election.firstRound += ' La base de votos se estimó a partir de este guardado anterior.';
   }
   if (next.mandate && value.promises === undefined && next.promises.length === 0) beginPromises(next);
+  if (player.platformPolicies.length && (player.platformPolicies.length > 18 || new Set(player.platformPolicies).size !== player.platformPolicies.length ||
+      !player.platformPolicies.every(id => POLICIES_CATALOG.some(policy => policy.id === id)) || !player.corePolicies.every(id => player.platformPolicies.includes(id)))) throw new Error('Programa amplio inválido');
+  if (!['territorial', 'technical', 'organizer'].includes(next.careerOptions.successorStyle) ||
+      !['local', 'reforms', 'executive', 'allies'].includes(next.careerOptions.goal) ||
+      !next.careerOptions.achieved.every(key => typeof key === 'string') || next.metricsHistory.length > 104 ||
+      !next.metricsHistory.every(row => Number.isInteger(row?.year) && row.year <= next.year && Number.isInteger(row.week) && row.week >= 1 && row.week <= 52 &&
+        ['inflation', 'gdpGrowth', 'unemployment', 'victimizationRate'].every(key => Number.isFinite(row[key])))) throw new Error('Trayectoria o métricas inválidas');
+  if (![next.delegation.spendingLimit, next.delegation.reserve].every(value => Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000) ||
+      typeof next.delegation.pauseEvents !== 'boolean' || typeof next.delegation.lastReport !== 'string') throw new Error('Delegación inválida');
+  const broadcast = next.lastBroadcast;
+  if (broadcast !== null && (typeof broadcast.title !== 'string' || typeof broadcast.summary !== 'string' ||
+      !Array.isArray(broadcast.candidates) || broadcast.candidates.length < 1 || broadcast.candidates.length > 13 ||
+      !broadcast.candidates.every(candidate => typeof candidate?.name === 'string' && Number.isSafeInteger(candidate.votes) && candidate.votes >= 0) ||
+      (broadcast.units !== undefined && (!Array.isArray(broadcast.units) || broadcast.units.length < 1 || broadcast.units.length > 20 || !broadcast.units.every(unit => typeof unit === 'string'))) ||
+      (broadcast.otherResults !== undefined && (!Array.isArray(broadcast.otherResults) || !broadcast.otherResults.every(result => typeof result === 'string'))))) throw new Error('Transmisión inválida');
+  validateWorld(next);
+  validateEvents(next);
+  validateParty(next);
   validateGovernance(next);
   return next;
 }

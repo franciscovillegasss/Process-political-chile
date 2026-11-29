@@ -6,7 +6,13 @@ const sourceRoot = fileURLToPath(new URL('src/', root)).replaceAll('\\', '/');
 const fragmentPattern = /<!-- include: (src\/[\w/-]+\.html) -->/g;
 
 export function assembleHtml(html) {
-  return html.replace(fragmentPattern, (_, path) => readFileSync(new URL(path, root), 'utf8').trimEnd());
+  function expand(source, ancestors) {
+    return source.replace(fragmentPattern, (_, path) => {
+      if (ancestors.includes(path)) throw new Error(`Inclusión HTML circular: ${path}`);
+      return expand(readFileSync(new URL(path, root), 'utf8').trimEnd(), [...ancestors, path]);
+    });
+  }
+  return expand(html, []);
 }
 
 export function pageFragments() {

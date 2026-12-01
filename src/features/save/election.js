@@ -1,3 +1,4 @@
+import { validParty } from '../organization/rules.js';
 import { restore } from './structure.js';
 import { profileAllows } from '../elections/rm-profile.js';
 import { OFFICES, electionWeek, registrationWeek } from '../elections/offices.js';
@@ -18,7 +19,7 @@ export function restoreElection(next) {
         ![0, 150_000].includes(election.weeklyPartyGrant) || (election.rivals !== null && (!Array.isArray(election.rivals) || election.rivals.length !== 12 ||
           new Set(election.rivals.map(rival => rival?.slot)).size !== 12 || !election.rivals.every(rival =>
             typeof rival?.id === 'string' && typeof rival.name === 'string' && Number.isInteger(rival.slot) && rival.slot >= 0 && rival.slot < 12 &&
-            CHILE_PARTIES.some(party => party.id === rival.party) && ['territory', 'media', 'policy'].includes(rival.strategy) &&
+            validParty(next, rival.party) && ['territory', 'media', 'policy'].includes(rival.strategy) &&
             Number.isSafeInteger(rival.support) && rival.support >= 0 && rival.support <= 1200 && Number.isSafeInteger(rival.budget) && rival.budget >= 0 &&
             Number.isSafeInteger(rival.spent) && rival.spent >= 0 && Number.isInteger(rival.skill) && rival.skill >= 0 && rival.skill <= 100 &&
             Number.isInteger(rival.lastWeek) && rival.lastWeek >= 0 && rival.lastWeek <= 52 && typeof rival.issue === 'string' && typeof rival.lastAction === 'string')))) throw new Error('Campaña rival inválida');

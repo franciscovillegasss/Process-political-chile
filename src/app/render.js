@@ -1,3 +1,4 @@
+import { renderOrganization } from '../features/organization/view.js';
 import { renderNewsroom } from '../features/newsroom/view.js';
 import { OFFICE_ALLOWANCES } from '../features/campaign/funding.js';
 import { renderAvailability } from '../ui/availability.js';
@@ -28,6 +29,7 @@ function refreshCampaign() {
   ensureProgramme(GAME_STATE.player);
   renderEvents(GAME_STATE);
   renderParty(GAME_STATE);
+  renderOrganization();
   renderSuccession(GAME_STATE);
   renderPlayerStats();
   renderLocalElection();
@@ -78,6 +80,7 @@ const renderAll = function() {
   ensureProgramme(GAME_STATE.player);
   renderEvents(GAME_STATE);
   renderParty(GAME_STATE);
+  renderOrganization();
   renderSuccession(GAME_STATE);
   renderPlayerStats();
   renderStaffPanel();

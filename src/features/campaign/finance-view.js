@@ -26,7 +26,7 @@ export function renderFinance(state, election) {
     button.dataset.unavailable = reason;
     element(`income-${kind}-quote`).textContent = `${offer.hours} h · ${clp(offer.amount)} a tus ahorros personales`;
   }
-  const names = { campaign: 'Cuenta electoral', reserve: 'Reserva por cargo', treasury: 'Tesorería general', personal: 'Ahorros personales' };
+  const names = { party: 'Fondo de organización', campaign: 'Cuenta electoral', reserve: 'Reserva por cargo', treasury: 'Tesorería general', personal: 'Ahorros personales' };
   element('money-ledger').replaceChildren(...state.finance.entries.slice(0, 40).map(row => {
     const item = document.createElement('li');
     item.className = 'money-row';

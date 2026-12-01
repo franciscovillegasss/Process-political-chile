@@ -1,4 +1,4 @@
-import { CHILE_PARTIES } from '../../shared/parties.js';
+import { validParty } from '../organization/rules.js';
 import { CHILE_GEO } from '../../shared/geography.js';
 import { OFFICES } from '../elections/offices.js';
 import { STRATEGIES } from './people.js';
@@ -12,7 +12,7 @@ export function validateWorld(state) {
       (world.lastAdministration !== undefined && !number(world.lastAdministration, 0, state.year * 52 + state.week)) || typeof world.lastElection !== 'string' || !number(world.lastRenewal, 1800, state.year)) throw new Error('Mundo político inválido');
   for (const [id, person] of Object.entries(world.people)) {
     if (person?.id !== id || typeof person.pool !== 'string' || !number(person.slot, 0, 255) || id !== `${person.pool}/${person.slot}` ||
-        (person.approval !== undefined && (!Number.isFinite(person.approval) || person.approval < 0 || person.approval > 100)) || (person.lastPolicy !== undefined && typeof person.lastPolicy !== 'string') || (person.contestedYear !== undefined && (!number(person.contestedYear, 1800, state.year) || !Object.hasOwn(OFFICES, person.contestOffice))) || typeof person.name !== 'string' || !CHILE_PARTIES.some(party => party.id === person.party) ||
+        (person.contestPost !== undefined && (typeof person.contestPost !== 'string' || !world.posts.some(post => post.key === person.contestPost))) || (person.approval !== undefined && (!Number.isFinite(person.approval) || person.approval < 0 || person.approval > 100)) || (person.lastPolicy !== undefined && typeof person.lastPolicy !== 'string') || (person.contestedYear !== undefined && (!number(person.contestedYear, 1800, state.year) || !Object.hasOwn(OFFICES, person.contestOffice))) || typeof person.name !== 'string' || !validParty(state, person.party) ||
         !Object.hasOwn(CHILE_GEO, person.region) || !number(person.born, state.year - 150, state.year - 18) ||
         !number(person.generation, 1, 5000) || !number(person.skill, 0, 100) || !number(person.relation, -100, 100) ||
         !Number.isSafeInteger(person.lastMeeting) || person.lastMeeting > state.year * 52 + state.week ||

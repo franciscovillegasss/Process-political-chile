@@ -1,3 +1,4 @@
+import { advanceOrganization } from '../features/organization/weekly.js';
 import { recordMoney } from '../features/campaign/ledger.js';
 import { advancePersonalWork } from '../features/campaign/personal-income.js';
 import { publishBulletin } from '../features/newsroom/rules.js';
@@ -87,6 +88,7 @@ function runWeeks(weeksToAdvance) {
     }
     advanceSociety(GAME_STATE);
     advanceParty(GAME_STATE);
+    advanceOrganization(GAME_STATE);
     advanceRivals(GAME_STATE.localElection, GAME_STATE.week, campaignClimate(GAME_STATE), GAME_STATE.year);
     for (const detail of advancePublicBudget(GAME_STATE)) recordCareer(GAME_STATE, 'Presupuesto', detail);
     if (!EXECUTIVES.includes(player.officeId) && enactGovernmentProject(GAME_STATE, calendarWeek(GAME_STATE))) {

@@ -1,3 +1,4 @@
+import { renderOrganization } from '../features/organization/view.js';
 import { renderNewsFeed } from '../features/career/news.js';
 import { renderCareer } from '../features/career/profile.js';
 import { renderCongressHemiciclo } from '../features/congress/chambers.js';
@@ -60,4 +61,10 @@ export function openCampaignSchedule() {
   switchMainView('view-campaign');
   switchSubpanel('campaign', 'events');
   element('campaign-schedule').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+export function openOrganization() {
+  switchMainView('view-politicians');
+  switchSubpanel('politicians', 'organization', element('network-tab'));
+  renderOrganization();
 }

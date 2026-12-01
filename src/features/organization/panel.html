@@ -1,0 +1,25 @@
+<section id="politicians-panel-organization" class="hidden space-y-3">
+  <header class="profile-hero"><p class="text-xs uppercase tracking-widest">Construye poder con otras personas</p><h2>Tu organización política</h2><p id="network-summary"></p><p id="network-direction-status" class="mt-3"></p></header>
+  <section class="feature-panel space-y-3">
+    <h3 class="font-bold text-lg">Dirección electoral</h3>
+    <p class="text-sm">Acompaña hasta tres figuras con tu red personal. La dirección electoral amplía la red a ocho, permite inscribir candidaturas y repartir un fondo común. Puedes dirigir sin ocupar un cargo público.</p>
+    <div class="flex flex-wrap gap-2"><button id="network-claim" onclick="window.claimPartyDirection()" class="action-primary">Obtener dirección (12 h · 3 PP)</button><button onclick="window.workOnOrganization()" class="action-secondary">Trabajo interno (8 h · cada cuatro semanas)</button></div>
+    <p id="network-direction-requirement" class="text-sm"></p>
+  </section>
+  <section class="feature-panel space-y-3">
+    <h3 class="font-bold text-lg">Presupuesto de la organización</h3>
+    <p id="network-balance" class="text-lg font-bold text-emerald-800"></p>
+    <p class="text-sm">El fondo recibe aportes de tu tesorería general. Financia inscripciones y campañas aliadas. No se usan cuenta electoral, ahorros personales ni presupuesto público. El dinero permanece en la organización si cambias de partido.</p>
+    <div class="flex flex-wrap gap-3 items-end"><label class="text-sm">Aporte desde tesorería <input id="network-transfer" type="number" min="50000" max="10000000" step="50000" value="500000" class="block border rounded p-2"></label><button onclick="window.fundOrganization()" class="action-secondary">Aportar al fondo común</button><label class="text-sm">Tope total semanal <input id="network-weekly-limit" type="number" min="0" max="5000000" step="50000" class="block border rounded p-2"></label><button id="network-limit-save" onclick="window.configureOrganizationLimit()" class="action-secondary">Guardar tope</button></div>
+    <p id="network-budget-report" class="text-sm whitespace-pre-line"></p>
+  </section>
+  <section class="feature-panel space-y-3">
+    <h3 class="font-bold text-lg">La próxima generación</h3>
+    <p class="text-sm">Incorpora figuras del directorio o busca un perfil joven de tu comuna. La lealtad se construye con mentoría y proyectos compartidos; las figuras ambiciosas pueden alejarse si se sienten relegadas.</p>
+    <div class="flex flex-wrap gap-3 items-end"><label class="text-sm">Perfil joven <select id="network-scout-style" class="block border rounded p-2"><option value="territory">Dirigente vecinal</option><option value="media">Comunicador</option><option value="policy">Perfil programático</option></select></label><button id="network-scout" onclick="window.scoutPolitician()" class="action-primary">Buscar perfil (12 h · $150.000 · 2 PP)</button></div>
+    <p class="text-sm">La búsqueda se realiza cada trece semanas. Los perfiles ingresan con experiencia inicial y deben desarrollar su carrera.</p>
+    <label class="block text-sm">Figuras de tu región <select id="network-recruit-person" class="border rounded p-2 max-w-full"></select></label><button id="network-recruit" onclick="window.recruitSelectedPolitician()" class="action-secondary">Invitar a mi red (8 h · 2 PP)</button>
+  </section>
+  <section class="feature-panel space-y-3"><h3 class="font-bold text-lg">Tu equipo y sus candidaturas</h3><p class="text-sm">Cada persona disputa un único cargo por ciclo. Tu red presenta una candidatura por contienda y distribuye apoyo por prioridad. Preparación, rivales y contexto también influyen: financiar una campaña no garantiza ganarla.</p><div id="network-members" class="grid gap-3 lg:grid-cols-2"></div></section>
+  <section class="feature-panel space-y-3"><h3 class="font-bold text-lg">Resultados y legado de tu red</h3><div id="network-results" class="grid gap-3 md:grid-cols-2"></div><details><summary class="font-bold cursor-pointer">Historia de la organización</summary><ol id="network-history" class="space-y-2 mt-3"></ol></details></section>
+</section>

@@ -11,6 +11,6 @@ export function validateFinance(state) {
   if (!Number.isSafeInteger(finance.sequence) || finance.sequence < 0 || finance.entries.length > 104 ||
       new Set(finance.entries.map(row => row?.id)).size !== finance.entries.length ||
       !finance.entries.every(row => Number.isSafeInteger(row?.id) && row.id > 0 && row.id <= finance.sequence &&
-        ['campaign','reserve','treasury','personal'].includes(row.account) && Number.isSafeInteger(row.week) && row.week >= 0 && row.week <= now &&
+        ['campaign','reserve','treasury','personal','party'].includes(row.account) && Number.isSafeInteger(row.week) && row.week >= 0 && row.week <= now &&
         Number.isSafeInteger(row.amount) && row.amount !== 0 && typeof row.label === 'string' && row.label.length <= 200)) throw new Error('Movimientos financieros inválidos');
 }

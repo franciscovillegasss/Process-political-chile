@@ -20,6 +20,7 @@ const initialState = () => ({
   electoralRules: { compulsory: false, revision: 0, changedAt: 0 },
   newsroom: { automatic: true, lastShown: -1, pending: [], history: [] },
   events: { seed: 0, lastChecked: -1, active: null, history: [], lastCreated: -100 },
+  organization: { sequence: 0, affiliation: '', directorUntil: 0, balance: 0, weeklyLimit: 300_000, lastTick: -1, lastScout: -100, wins: 0, losses: 0, members: [], races: [], log: [], report: '' },
   party: { custom: null, loyalty: 50, influence: 0, successfulAllies: 0, lastMeeting: -100, lastFaction: -100, endorsementYear: 0, endorsementOffice: '', coalitions: [], backed: [], primaries: [] },
   publicServices: [],
   promises: [],

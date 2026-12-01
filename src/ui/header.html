@@ -159,8 +159,9 @@
       </div>
 
       <!-- Subpestañas para Políticos -->
-      <div id="subtabs-politicians" class="hidden flex items-center gap-1">
-        <button class="subfolder-tab active px-3 py-0.5 rounded text-[11px] font-bold cursor-pointer" onclick="window.switchSubpanel('politicians', 'directory', this)">👥 Directorio de Figuras & Protegidos</button>
+      <div id="subtabs-politicians" class="hidden flex flex-wrap items-center gap-1">
+        <button id="network-tab" class="subfolder-tab px-3 py-0.5 rounded text-[11px] font-bold cursor-pointer" onclick="window.openOrganization()">Mi organización</button>
+        <button class="subfolder-tab active px-3 py-0.5 rounded text-[11px] font-bold cursor-pointer" onclick="window.switchSubpanel('politicians', 'directory', this)">👥 Directorio de Figuras</button>
         <button class="subfolder-tab px-3 py-0.5 rounded text-[11px] font-bold cursor-pointer" onclick="window.switchSubpanel('politicians', 'alliances', this)">🤝 Pactos Electorales & Simulador D'Hondt</button>
       </div>
 

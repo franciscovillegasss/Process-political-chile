@@ -11,6 +11,7 @@ export function partyFactions(state) {
 
 export function foundationReason(state, action) {
   if (state.localElection?.pendingSummary) return 'Confirma el recuento antes de reorganizar tu partido.';
+  if (action === 'start' && state.organization?.races.some(race => race.status === 'active')) return 'Finaliza o retira las candidaturas de tu organización antes de cambiar de afiliación.';
   if (['start','register'].includes(action) && state.localElection?.year === state.year && !state.localElection.result && state.localElection.office) return 'Termina la campaña actual. La afiliación de la papeleta queda fijada al inscribirte.';
   const custom = state.party.custom;
   if (action === 'start') return custom ? 'Ya tienes un proyecto de partido. Continúa su organización.' : '';

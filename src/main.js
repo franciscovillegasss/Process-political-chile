@@ -1,3 +1,5 @@
+import { recruitPolitician, scoutPolitician, claimPartyDirection, fundOrganization, mentorPolitician, nominateProtege, configureProtegeCampaign, configureOrganizationLimit, pushProtegeCampaign, cancelProtegeCampaign } from './features/organization/actions.js';
+import { openOrganization } from './ui/navigation.js';
 import { earnPersonalIncome, setPersonalWork } from './features/campaign/income-actions.js';
 import { openCampaignSchedule } from './ui/navigation.js';
 import { openNewsroom, closeNewsroom, openNewsContext, setNewsroomAutomatic } from './features/newsroom/view.js';
@@ -39,6 +41,9 @@ import './ui/styles.css';
 import './ui/shell.css';
 
 Object.assign(window, {
+  recruitPolitician, scoutPolitician, claimPartyDirection, fundOrganization, mentorPolitician, nominateProtege, configureProtegeCampaign, configureOrganizationLimit, pushProtegeCampaign, cancelProtegeCampaign, openOrganization,
+  recruitSelectedPolitician: () => recruitPolitician(document.getElementById('network-recruit-person').value),
+  workOnOrganization: partyMeeting,
   earnPersonalIncome, setPersonalWork, openCampaignSchedule, configureCampaignSchedule, runAgendaNow, setAdBudget,
   openNewsroom, closeNewsroom, openNewsContext, setNewsroomAutomatic,
   organizeParty, performActivity,

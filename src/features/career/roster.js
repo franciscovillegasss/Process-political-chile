@@ -1,3 +1,4 @@
+import { recruitmentReason } from '../organization/rules.js';
 import { canBackPerson } from '../world/rules.js';
 import { directoryPeople } from '../world/directory.js';
 import { governmentDirectory } from './government-directory.js';
@@ -63,7 +64,9 @@ const renderPoliticiansDirectory = function() {
     back.disabled = !canBackPerson(GAME_STATE, person) || GAME_STATE.party.backed.some(row => row.id === person.id && row.year === GAME_STATE.year);
     back.title = back.disabled ? 'Sin contienda disponible o con respaldo ya registrado.' : 'Financia el esfuerzo de esta candidatura.';
     back.onclick = () => window.backPolitician(person.id);
-    action.append(button, meet, back);
+    const recruit = document.createElement('button'); recruit.className = 'border rounded px-2 py-1 ml-1'; recruit.textContent = 'Invitar a mi red (8 h · 2 PP)';
+    const reason = recruitmentReason(GAME_STATE, person); recruit.disabled = Boolean(reason); recruit.dataset.unavailable = reason; recruit.onclick = () => window.recruitPolitician(person.id);
+    action.append(button, meet, back, recruit);
     row.append(action);
     tbody.append(row);
   }

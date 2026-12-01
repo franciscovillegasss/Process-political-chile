@@ -1,3 +1,4 @@
+import { ownPostKey } from '../organization/campaigns.js';
 import { recordCampaignHistory } from '../career/campaign-history.js';
 import { recordMoney } from '../campaign/ledger.js';
 import { campaignReason, registrationReason } from '../../ui/requirements.js';
@@ -45,6 +46,7 @@ const registerCandidate = function() {
   const id = element('election-office').value;
   const selection = eligibleOffices(player, year).find(([key]) => key === id);
   if (!selection) return warn('Selecciona un cargo disponible para tu edad y territorio.');
+  if (GAME_STATE.organization.races.some(race => race.year === year && race.status === 'active' && race.post === ownPostKey(GAME_STATE, id))) return warn('Tu organización ya presenta a un protegido en esa contienda. Retira esa candidatura o elige otro cargo para competir tú.');
   if (!pay({ ...LOCAL_REGISTRATION, funds: registrationCost(), label: `Inscripción para ${OFFICES[id].name}` })) return;
   const pact = PACTS.find(list => `pact-${list.id}` === player.activePactId)?.id || 'ind';
   GAME_STATE.localElection = { year, office: id, pact, support: 0, motivation: 40, turnoutEnabled: true, partyLabel: player.partyId === 'CUSTOM' ? player.partyName : '', runoffWeek: 0, runoffRival: 0, firstRound: '', messages: newMessages(), revisions: 0, lastRevision: 0, result: '' };

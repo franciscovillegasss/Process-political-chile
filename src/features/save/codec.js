@@ -1,3 +1,4 @@
+import { validateOrganization } from '../organization/save.js';
 import { recordCampaignHistory, recoverCampaignHistory, validateCampaignHistory } from '../career/campaign-history.js';
 import { validateFinance } from '../campaign/ledger.js';
 import { validateSchedule } from '../campaign/schedule-rules.js';
@@ -160,6 +161,7 @@ export function decodeSave(raw) {
   validateCampaignHistory(next);
   validateNewsroom(next);
   validateWorld(next);
+  validateOrganization(next);
   validateEvents(next);
   validateParty(next);
   validateGovernance(next);

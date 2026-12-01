@@ -1,3 +1,6 @@
+import { worldCandidates as candidates, reservedRace } from './candidates.js';
+import { campaignBoost, finishNetworkElection } from '../organization/campaigns.js';
+import { retireMember } from '../organization/rules.js';
 import { CHILE_GEO } from '../../shared/geography.js';
 import { hash } from '../../shared/random.js';
 import { OFFICES, cycleOffices, electionWeek } from '../elections/offices.js';
@@ -65,7 +68,7 @@ export function playerPost(state, office = state.player.officeId) {
 }
 
 function appointVacancy(state, post) {
-  let person = Object.values(state.world.people).find(person => person.pool === post.pool && !person.office);
+  let person = Object.values(state.world.people).find(person => person.pool === post.pool && !person.office && !reservedRace(state, person));
   if (!person) {
     const slot = Math.max(...Object.values(state.world.people).filter(person => person.pool === post.pool).map(person => person.slot)) + 1;
     person = createPerson(post.pool, slot, state.year);
@@ -92,16 +95,6 @@ export function syncPlayerOffice(state) {
   }
 }
 
-function candidates(state, post) {
-  const people = Object.values(state.world.people);
-  const level = { concejal: 0, alcalde: 1, core: 1, diputado: 2, gobernador: 2, senador: 3, presidente: 4 };
-  return people.filter(person => state.year - person.born >= OFFICES[post.office].age &&
-    (!person.office || person.office === post.office || level[person.office] < level[post.office]) &&
-    (person.contestedYear !== state.year || person.contestOffice === post.office) &&
-    (person.pool === post.pool || (person.victories > 0 && person.office && level[person.office] < level[post.office] &&
-      (post.office === 'presidente' || person.region === post.region))))
-    .sort((a, b) => (b.victories * 5 + b.skill) - (a.victories * 5 + a.skill));
-}
 
 export function electionRivals(state, office) {
   ensureWorld(state);
@@ -121,16 +114,17 @@ export function electionRivals(state, office) {
     .map((person, rank) => {
       person.contestedYear = state.year;
       person.contestOffice = office;
+      person.contestPost = post.key;
       return rivalSnapshot(person, index * 3 + rank);
     }));
 }
 
-function actorScore(state, post, person) {
+export function actorScore(state, post, person) {
   const incumbent = post.holders.includes(person.id) ? 10 : 0;
   const backed = (state.party?.backed ?? []).some(row => row.id === person.id && row.year === state.year) ? 28 : 0;
   const mood = state.society?.weights ?? [34, 40, 26];
   const partisan = [mood[0], mood[1] * 0.7, mood[2], mood[1] * 0.6][['ofic', 'cv', 'rep', 'cent'].indexOf(partyBloc(person.party))];
-  return Math.max(1, (state.electoralRules?.compulsory ? 1 : person.strategy === 'territory' ? 1.12 : person.strategy === 'media' ? 0.94 : 1) * (person.skill + ((person.approval ?? 50) - 50) * 0.3 + incumbent + backed + partisan + person.victories * 3 + hash(`${state.year}/${post.key}/${person.id}`) % 35));
+  return Math.max(1, (state.electoralRules?.compulsory ? 1 : person.strategy === 'territory' ? 1.12 : person.strategy === 'media' ? 0.94 : 1) * (person.skill + ((person.approval ?? 50) - 50) * 0.3 + incumbent + backed + campaignBoost(state, person, post) + partisan + person.victories * 3 + hash(`${state.year}/${post.key}/${person.id}`) % 35));
 }
 
 function assignWinners(state, post, winners) {
@@ -183,7 +177,7 @@ export function simulateWorldElections(state) {
     const quota = post.seats === 1 ? 1 : Math.ceil(post.seats / 4) + 1;
     const ballot = PACTS.flatMap(bloc => people.filter(person => partyBloc(person.party) === bloc.id).slice(0, quota));
     if (ballot.length < post.seats) ballot.push(...people.filter(person => !ballot.includes(person)).slice(0, post.seats - ballot.length));
-    for (const person of ballot) { person.contestedYear = state.year; person.contestOffice = post.office; }
+    for (const person of ballot) { person.contestedYear = state.year; person.contestOffice = post.office; person.contestPost = post.key; }
     const scored = ballot.map(person => ({ person, votes: actorScore(state, post, person) }));
     let winners;
     if (post.seats === 1) winners = scored.sort((a, b) => b.votes - a.votes).slice(0, 1).map(row => row.person.id);
@@ -197,6 +191,7 @@ export function simulateWorldElections(state) {
       winners = lists.flatMap(list => list.candidates.sort((a, b) => b.votes - a.votes).slice(0, list.seats).map(row => row.person.id));
     }
     assignWinners(state, post, winners);
+    finishNetworkElection(state, post, winners, scored);
     if (post.seats === 1) results.push(`${OFFICES[post.office].name} · ${post.territory}: ${state.world.people[winners[0]].name}`);
 
   }
@@ -235,6 +230,7 @@ export function renewWorld(state) {
   state.world.lastRenewal = state.year;
   for (const [id, person] of Object.entries(state.world.people)) {
     if (state.year - person.born < 78) continue;
+    retireMember(state, id, person.generation, 'Retiro y relevo generacional.');
     const replacement = createPerson(person.pool, person.slot, state.year, person.generation + 1);
     replacement.office = person.office;
     replacement.party = person.party;

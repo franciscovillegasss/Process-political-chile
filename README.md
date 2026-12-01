@@ -94,10 +94,23 @@ La semana base ahora tiene 100 horas. Finanzas permite encargos profesionales se
 
 Perfil presenta campañas individuales, votos, porcentajes y resultados cuando existen datos, junto con una cronología filtrable y hitos entre generaciones. Los resultados antiguos se recuperan del texto que estaba guardado; los campos ausentes se identifican como no registrados. Los expedientes de campaña nuevos conservan aportes y gastos acumulados.
 
+## Protegidos y dirección electoral
+
+En **Políticos → Mi organización**, incorpora figuras del directorio o busca un perfil joven de tu comuna. La red personal admite tres personas; la dirección electoral, ocho. La mentoría cuesta 8 h y 1 PP cada cuatro semanas, mejora preparación (hasta 90), lealtad y relación. Buscar un perfil cuesta 12 h, $150.000 generales y 2 PP, con trece semanas entre búsquedas. Los perfiles conservan personalidad, ambiciones y carrera autónoma. El abandono y la distancia programática desgastan lealtad trimestralmente; una confianza inferior a 20 termina el vínculo. Una autoridad leal aporta influencia trimestral.
+
+La dirección se obtiene por 12 h y 3 PP, dura 208 semanas y requiere influencia 20 (12 para independientes), confianza 45 y respaldo ponderado de al menos 40: influencia × 0,9 + confianza × 0,45. El fundador de un partido constituido puede asumirla directamente. El trabajo interno existente permite construir estos apoyos sin ocupar un cargo público. La sucesión termina la dirección y transmite solo parte de la lealtad.
+
+La dirección inscribe candidaturas reales desde la semana 8 hasta antes de la votación. Se respetan edad, territorio, experiencia y ciclos del escenario. Cada persona disputa una contienda anual y la red presenta una candidatura por cargo y territorio; tu candidatura ocupa su propia contienda. Los cargos superiores exigen trayectoria previa cuando el perfil proviene de otro ámbito territorial. La inscripción cuesta al fondo común $150.000 para concejal o alcalde, $600.000 para Presidencia y $300.000 para otros cargos. Las inscripciones retiradas no se reembolsan.
+
+El fondo común recibe aportes explícitos de tesorería, con techo de $50.000.000. Sus recursos no se mezclan con ahorros, cuenta electoral, reserva por cargo ni presupuesto público. Cada candidatura puede recibir entre $0 y $2.000.000 por semana, sujeta al tope común y prioridad. Sin fondos suficientes se omite la asignación completa. Perder la dirección, retirar la candidatura o cerrar la elección detiene los gastos. El apoyo tiene rendimientos decrecientes y un máximo: no compra una victoria. Los resultados provienen del mismo reparto de cargos del mundo político; ganar aumenta influencia y relación, y el resultado queda en Perfil y en la organización. Las figuras competitivas conservan sus ambiciones incluso tras ganar.
+
+Al cambiar de partido, el dinero permanece en la organización anterior y se termina la dirección y la red. Los retiros generacionales cierran el vínculo y sus planes: el reemplazo no hereda la mentoría. El historial conserva hasta 40 candidaturas y 32 decisiones. Las reglas están separadas de acciones, vista y validación en `src/features/organization/`; la selección de candidatos del mundo está en `src/features/world/candidates.js`.
+
 ## Dónde buscar un fallo
 
 | Síntoma | Empieza aquí | Prueba puntual |
 |---|---|---|
+| Protegidos, dirección, candidaturas aliadas o presupuesto común | `src/features/organization/` · `rules.js`, `campaigns.js`, `weekly.js`, `actions.js`, `view.js` y `save.js` | `node --test src/features/organization/rules.test.js` · `node e2e/organization.mjs` |
 | Creación, territorio o programa | `src/features/character/` · `identity.js`, `territory.js`, `platform.js` y sus vistas | Los casos de creación están en `e2e/career.mjs`. |
 | Campaña, finanzas, sondeos o voluntarios | `src/features/campaign/` · `actions.js`, `rules.js` y `views/` para cada pestaña | `node --test src/features/campaign/rules.test.js` |
 | Personal y planilla | `src/features/campaign/staff.js` y `staff-catalog.js` | El avance y el pago de personal se coordinan en `src/app/turn.js`. |

@@ -1,3 +1,4 @@
+import { reconcileOrganization } from '../organization/rules.js';
 import { GAME_STATE, pay } from '../../app/state.js';
 import { element, warn } from '../../shared/dom.js';
 import { CHILE_PARTIES } from '../../shared/parties.js';
@@ -16,6 +17,7 @@ export function organizeParty(action) {
     if (CHILE_PARTIES.some(p => p.id === acronym || p.name.toLocaleLowerCase('es') === name.toLocaleLowerCase('es')) || ['IND', 'CUSTOM'].includes(acronym)) return warn('Elige un nombre y una sigla distintos de las organizaciones existentes.');
     if (!pay({ hours: 16, funds: 500_000, points: 8 })) return;
     startFoundation(GAME_STATE, name, acronym);
+    reconcileOrganization(GAME_STATE);
     recordCareer(GAME_STATE, 'Partido propio', `Inició ${name} (${acronym}). Origen: ${GAME_STATE.party.custom.origin}.`);
     return reportCampaign('Movimiento presentado', 'Comienzas con organización débil y sin respaldo del partido anterior. Reúne 150 adherentes y tres redes locales para constituirlo.');
   }
@@ -36,6 +38,7 @@ export function organizeParty(action) {
   }
   if (!pay({ hours: 12, funds: 500_000, points: 5 })) return;
   registerFoundation(GAME_STATE);
+  reconcileOrganization(GAME_STATE);
   recordCareer(GAME_STATE, 'Partido propio', `Constituyó ${custom.name} (${custom.acronym}).`);
   reportCampaign('Partido constituido', 'Tu nombre aparecerá en las nuevas papeletas. Compites con tu propia lista y sin aporte de primaria. Amplía tu base hasta 600 adherentes para superar la desventaja organizativa.');
 }

@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "test:e2e": "node e2e/career.mjs && node e2e/dynamics.mjs && node e2e/usability.mjs && node e2e/newsroom.mjs && node e2e/campaign-planning.mjs && node e2e/organization.mjs",
+    "test:e2e": "node e2e/career.mjs && node e2e/dynamics.mjs && node e2e/usability.mjs && node e2e/newsroom.mjs && node e2e/campaign-planning.mjs && node e2e/organization.mjs && node e2e/public-life.mjs",
     "check": "npm test && npm run build"
   },
   "devDependencies": {

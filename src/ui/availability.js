@@ -50,6 +50,7 @@ export function renderAvailability(state) {
   }
   const hint = element('play-guide-status');
   if (hint) hint.textContent = state.localElection?.pendingSummary ? 'Confirma el recuento en Elecciones para continuar.'
+    : state.organization?.challenge ? `Disputa interna: quedan ${Math.max(0,state.organization.challenge.deadline-state.year*52-state.week)} semanas. Revisa Políticos → Mi organización antes de avanzar.`
     : !campaignReason(state) ? `Campaña en curso: combina reconocimiento, propuestas y motivación. Votación en la semana ${state.localElection.runoffWeek || electionWeek(state.year)}.`
     : state.player.officeId ? 'Gestiona proyectos desde Cargo. Tu asignación semanal acumula una reserva exclusiva de campaña.'
     : registrationReason(state) || 'Ya puedes inscribirte en Elecciones. También puedes preparar tu organización y tu reconocimiento.';

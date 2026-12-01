@@ -1,3 +1,5 @@
+import { renderOpposition } from '../features/opposition/view.js';
+import { renderPolicyEffects } from '../features/policy-effects/view.js';
 import { renderOrganization } from '../features/organization/view.js';
 import { renderNewsroom } from '../features/newsroom/view.js';
 import { OFFICE_ALLOWANCES } from '../features/campaign/funding.js';
@@ -30,6 +32,8 @@ function refreshCampaign() {
   renderEvents(GAME_STATE);
   renderParty(GAME_STATE);
   renderOrganization();
+  renderOpposition();
+  renderPolicyEffects();
   renderSuccession(GAME_STATE);
   renderPlayerStats();
   renderLocalElection();
@@ -81,6 +85,8 @@ const renderAll = function() {
   renderEvents(GAME_STATE);
   renderParty(GAME_STATE);
   renderOrganization();
+  renderOpposition();
+  renderPolicyEffects();
   renderSuccession(GAME_STATE);
   renderPlayerStats();
   renderStaffPanel();

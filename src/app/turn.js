@@ -1,3 +1,6 @@
+import { advanceOpposition } from '../features/opposition/rules.js';
+import { advancePolicyEffects } from '../features/policy-effects/rules.js';
+import { advanceElectoralLegacy } from '../features/electorate/legacy.js';
 import { advanceOrganization } from '../features/organization/weekly.js';
 import { recordMoney } from '../features/campaign/ledger.js';
 import { advancePersonalWork } from '../features/campaign/personal-income.js';
@@ -98,6 +101,9 @@ function runWeeks(weeksToAdvance) {
     const committedProject = executeCouncilAgreement(GAME_STATE, calendarWeek(GAME_STATE), recordCareer);
     if (deliverMunicipalReport(GAME_STATE, calendarWeek(GAME_STATE), recordCareer)) showToast('Informe municipal', 'Alcaldía respondió a la solicitud de fiscalización.', 'info');
     if (completeProject(GAME_STATE)) showToast('Proyecto ejecutado', 'Consulta el efecto en Cargo e Historial.', 'success');
+    advancePolicyEffects(GAME_STATE);
+    advanceOpposition(GAME_STATE);
+    advanceElectoralLegacy(GAME_STATE);
     if (Object.keys(previousMacro).some(key => previousMacro[key] !== GAME_STATE.macroMetrics[key])) {
       GAME_STATE.macroTrend = Object.fromEntries(Object.entries(previousMacro).map(([key, value]) =>
         [key, Math.round((GAME_STATE.macroMetrics[key] - value) * 10) / 10]));

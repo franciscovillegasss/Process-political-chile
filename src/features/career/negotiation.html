@@ -1,0 +1,8 @@
+<section id="personal-negotiation" class="hidden rounded border border-purple-200 p-3 space-y-3">
+  <h3 class="font-bold">Negociar con personas concretas</h3>
+  <label class="block text-sm">Interlocutor de la cámara <select id="gov-person" onchange="window.renderPersonalNegotiation()" class="block border rounded p-2 max-w-full"></select></label>
+  <p id="gov-person-demand" class="text-sm"></p>
+  <label class="block text-sm">Modificación al proyecto <select id="gov-amendment" onchange="window.renderPersonalNegotiation()" class="block border rounded p-2 max-w-full"></select></label>
+  <p id="gov-amendment-preview" class="text-sm"></p><button id="gov-negotiate-person" onclick="window.negotiateWithPerson()" class="action-primary"></button>
+  <p id="gov-person-deals" class="text-sm"></p><p id="policy-outcome-preview" class="text-sm bg-blue-50 p-2 rounded"></p>
+</section>

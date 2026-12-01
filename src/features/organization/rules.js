@@ -56,6 +56,7 @@ export function recruitMember(state, person) {
 
 export function directorReason(state) {
   if (state.localElection?.pendingSummary) return 'Confirma el recuento antes de disputar la dirección.';
+  if (state.organization.lockedUntil > organizationWeek(state)) return `La disputa interna cerró tu acceso a la dirección por ${state.organization.lockedUntil - organizationWeek(state)} semanas.`;
   if (activeDirector(state)) return 'Ya diriges la organización. El mandato electoral dura cuatro años.';
   if (state.player.partyId === 'CUSTOM' && state.party.custom?.registered) return '';
   const required = state.player.partyId === 'IND' ? 12 : 20;
@@ -69,6 +70,7 @@ export function retireMember(state, id, generation, reason) {
   const member = state.organization?.members.find(row => row.person === id && row.generation === generation && row.status === 'active');
   if (!member) return;
   member.status = 'retired';
+  if (state.organization.challenge?.person === id && state.organization.challenge.generation === generation) state.organization.challenge = null;
   for (const race of state.organization.races) if (race.person === id && race.generation === generation && race.status === 'active') race.status = 'cancelled';
   const person = memberPerson(state, member);
   const name = person?.name || state.organization.races.find(row => row.person === id && row.generation === generation)?.name || 'Una figura de tu red';
@@ -80,7 +82,7 @@ export function reconcileOrganization(state) {
   if (org.affiliation && org.affiliation !== state.player.partyId) {
     if (org.balance) recordMoney(state, 'party', -org.balance, 'Recursos que permanecen en la organización anterior');
     for (const race of org.races) if (race.status === 'active') race.status = 'cancelled';
-    org.balance = 0; org.directorUntil = 0; org.members = [];
+    org.balance = 0; org.directorUntil = 0; org.members = []; org.challenge = null; org.lockedUntil = 0;
     organizationLog(state, 'Cambio de afiliación', 'La dirección, los recursos y la red anteriores no se transfieren al nuevo partido.');
     org.affiliation = state.player.partyId;
   }

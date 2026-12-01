@@ -1,3 +1,5 @@
+import { trackInvestment } from '../policy-effects/rules.js';
+import { personalTerms, personalVotes, legislativePeople } from './negotiation.js';
 import { partyBloc, chamberShares } from '../world/rules.js';
 import { municipalTerms } from './municipal.js';
 import { PACTS, allocateSeats } from '../elections/rules.js';
@@ -25,9 +27,10 @@ export const isBicameral = office => ['diputado', 'senador', 'presidente'].inclu
 export function projectTerms(project) {
   const config = INSTITUTIONS[project.office];
   const deals = GOVERNMENT_BLOCS.filter(bloc => project.agreements.includes(bloc.id));
-  return { cost: config.cost + deals.reduce((sum, bloc) => sum + bloc.surcharge, 0),
-    weeks: config.weeks + deals.reduce((sum, bloc) => sum + bloc.delay, 0),
-    impact: Math.max(4, 8 - deals.length), maintenance: Math.round(config.cost * 0.025) };
+  const personal = personalTerms(project);
+  return { cost: config.cost + deals.reduce((sum, bloc) => sum + bloc.surcharge, 0) + personal.cost,
+    weeks: config.weeks + deals.reduce((sum, bloc) => sum + bloc.delay, 0) + personal.weeks,
+    impact: Math.max(4, 8 - deals.length) * personal.fidelity + personal.reachBonus, maintenance: Math.round(config.cost * 0.025) };
 }
 
 export function projectChamber(project) {
@@ -46,10 +49,11 @@ export function governmentVote(state, project) {
   const groups = GOVERNMENT_BLOCS.map(bloc => ({ ...bloc, votes: Math.round(shares[bloc.id] * 100) }));
   allocateSeats(groups, total);
   const policy = POLICIES_CATALOG.find(item => item.id === project.policyId);
-  const relations = Object.values(state.world?.people ?? {}).filter(person => person.office && person.relation >= 20);
+  const relations = legislativePeople(state,project).filter(person=>person.relation>=20);
   const votes = groups.map(bloc => ({ ...bloc, yes: project.agreements.includes(bloc.id) ||
     Math.abs(bloc.economy - policy.economy) + Math.abs(bloc.authority - policy.authority) <= (relations.some(person => partyBloc(person.party) === bloc.id) ? 2.8 : 2.1) }));
-  const yes = votes.filter(bloc => bloc.yes).reduce((sum, bloc) => sum + bloc.seats, 0);
+  for (const bloc of votes) bloc.yesSeats = bloc.yes ? bloc.seats : personalVotes(state, project, bloc.id, bloc.seats, chamber);
+  const yes = votes.reduce((sum, bloc) => sum + bloc.yesSeats, 0);
   return { yes, total, required: Math.floor(total / 2) + 1, votes,
     approved: yes > total / 2 && state.mandate.budget >= projectTerms(project).cost,
     body: isBicameral(project.office) ? (chamber === 'senado' ? 'Senado' : 'Cámara de Diputados') : config.body };
@@ -57,7 +61,7 @@ export function governmentVote(state, project) {
 
 export function voteSignature(state, project) {
   const vote = governmentVote(state, project);
-  return `${project.status}:${project.agreements.length}:${vote.yes}:${state.mandate.budget >= projectTerms(project).cost}`;
+  return `${project.status}:${project.agreements.length}:${project.personDeals?.length ?? 0}:${vote.yes}:${state.mandate.budget >= projectTerms(project).cost}`;
 }
 
 export function newGovernmentProject(state, policy) {
@@ -74,6 +78,7 @@ export function enactGovernmentProject(state, now) {
   state.mandate.budget -= terms.cost;
   project.status = 'executing';
   project.due = now + terms.weeks;
+  trackInvestment(state, project, terms);
   return true;
 }
 

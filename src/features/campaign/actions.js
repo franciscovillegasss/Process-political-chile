@@ -1,3 +1,4 @@
+import { recordCivicSignal } from '../electorate/legacy.js';
 import { recordCampaignHistory } from '../career/campaign-history.js';
 import { quoteAd, validAdBudget } from './advertising.js';
 import { recordMoney } from './ledger.js';
@@ -75,7 +76,10 @@ const launchAdCampaign = function(key, requestedAmount, requestedPolicy) {
   campaign.adSpend[key] = funds;
   const recognition = Math.min(100 - player.nameRecognition, quote.recognition);
   player.nameRecognition += recognition;
-  if (item) election.messages[item.policy.id] = Math.min(4, item.emphasis + quote.emphasis);
+  if (item) {
+    election.messages[item.policy.id] = Math.min(4, item.emphasis + quote.emphasis);
+    recordCivicSignal(GAME_STATE, election.office === 'presidente' ? 'Chile' : ['diputado','senador','gobernador','core'].includes(election.office) ? player.region : player.commune, item.policy, Math.min(2, quote.emphasis));
+  }
   election.support += quote.support;
   reportCampaign(item ? `Difusión: ${item.policy.name}` : ADS[key].name, `${clp(funds)} invertidos · +${recognition.toFixed(2)} pp de reconocimiento y +${quote.support} puntos de campaña. El alcance considera el cargo y tiene rendimientos decrecientes.`);
 };
@@ -129,6 +133,7 @@ const promotePolicy = function(id) {
   if (campaign.policyWeek) return warn('Ya promoviste un eje esta semana. Vuelve la próxima.');
   if (!pay({ hours: 10 })) return;
   campaign.policyWeek = 1;
+  recordCivicSignal(GAME_STATE, election.office === 'presidente' ? 'Chile' : ['diputado','senador','gobernador','core'].includes(election.office) ? player.region : player.commune, item.policy);
   const support = messageImpact(item, player.attributes.oratory);
   election.messages[id] = Math.min(4, item.emphasis + 1.6);
   election.support += support;

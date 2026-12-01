@@ -24,8 +24,9 @@ export function updatePromises(state, project, status) {
 
 export function closePromises(state) {
   for (const promise of state.promises ?? []) {
-    if (promise.term === state.mandate?.term && promise.name === state.player.name && promise.status !== 'fulfilled') {
-      promise.status = promise.status === 'blocked' ? 'blocked-final' : 'unfulfilled';
+    if (promise.term === state.mandate?.term && promise.name === state.player.name && !['fulfilled','partial'].includes(promise.status)) {
+      const funded = state.policyEffects?.projects.some(row=>row.term===promise.term && row.owner===promise.name && !row.delivered && (row.policyId ? row.policyId===promise.policyId : POLICIES_CATALOG.find(policy=>policy.id===promise.policyId)?.issue===row.issue));
+      promise.status = funded ? 'progress' : promise.status === 'blocked' ? 'blocked-final' : 'unfulfilled';
     }
   }
 }
@@ -35,5 +36,6 @@ export function promiseReputation(state) {
     state.year - promise.year <= 8);
   const fulfilled = recent.filter(promise => promise.status === 'fulfilled').length;
   const broken = recent.filter(promise => promise.status === 'unfulfilled').length;
-  return Math.max(0.92, Math.min(1.12, 1 + fulfilled * 0.03 - broken * 0.02));
+  const partial = recent.filter(promise => promise.status === 'partial').reduce((sum, promise) => sum + (promise.fulfillment ?? 0.5), 0);
+  return Math.max(0.92, Math.min(1.12, 1 + fulfilled * 0.03 + partial * 0.02 - broken * 0.02));
 }

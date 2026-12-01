@@ -1,3 +1,4 @@
+import { personalityRules } from '../world/personality.js';
 import { recruitmentReason } from '../organization/rules.js';
 import { canBackPerson } from '../world/rules.js';
 import { directoryPeople } from '../world/directory.js';
@@ -53,7 +54,7 @@ const renderPoliticiansDirectory = function() {
     const button = document.createElement('button');
     button.className = 'px-2 py-1 border rounded';
     button.textContent = 'Ver ficha';
-    button.onclick = () => showToast(person.name, `${party?.name || person.party} · ${office} · ${person.victories} victorias · ${person.personality} · aprobación ${(person.approval ?? 50).toFixed(1)} % · ${person.lastPolicy ?? ''} · ${person.history.join(' | ')}`);
+    button.onclick = () => showToast(person.name, `${party?.name || person.party} · ${office} · ${person.victories} victorias · ${person.personality}: ${personalityRules(person).detail} · ${person.dynamics?.reason || 'Sin conflicto registrado'} · aprobación ${(person.approval ?? 50).toFixed(1)} % · ${person.lastPolicy ?? ''} · ${person.history.join(' | ')}`);
     const meet = document.createElement('button');
     meet.className = 'border rounded px-2 py-1 ml-1';
     meet.textContent = 'Reunirse (8 h)';

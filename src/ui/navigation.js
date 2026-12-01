@@ -63,6 +63,11 @@ export function openCampaignSchedule() {
   element('campaign-schedule').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+export function openOpposition() {
+  switchMainView('view-office');
+  switchSubpanel('office', 'opposition', element('opposition-tab'));
+}
+
 export function openOrganization() {
   switchMainView('view-politicians');
   switchSubpanel('politicians', 'organization', element('network-tab'));

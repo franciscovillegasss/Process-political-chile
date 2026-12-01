@@ -29,6 +29,8 @@ function performOfficeAction(id) {
   if (action.effect === 'prepare') mandate.prepared = true;
   if (action.effect === 'expedite') {
     mandate.project.due -= 1;
+    const investment = GAME_STATE.policyEffects.projects.find(row=>row.id===mandate.project.investmentId);
+    if (investment && !investment.delivered) { investment.due -= 1; investment.benefitAt -= 1; }
     mandate.project.supervised = true;
   }
   const detail = action.effect === 'audit'

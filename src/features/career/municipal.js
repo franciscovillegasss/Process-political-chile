@@ -1,3 +1,4 @@
+import { trackInvestment } from '../policy-effects/rules.js';
 import { RM_PROFILE, profileSeats } from '../elections/rm-profile.js';
 
 export const MUNICIPAL_PROJECTS = [
@@ -46,6 +47,9 @@ export function executeCouncilAgreement(state, now, record) {
   mandate.budget -= cost;
   project.status = 'executing';
   project.due = now + weeks;
+  project.issue ??= MUNICIPAL_PROJECTS.find(item=>item.id===project.municipalId).issue;
+  project.name ??= MUNICIPAL_PROJECTS.find(item=>item.id===project.municipalId).name;
+  trackInvestment(state, project, { cost, impact: 4 });
   record(state, 'Ejecución municipal', `Alcaldía ejecuta el acuerdo para ${project.name}. Presupuesto comprometido: $${cost.toLocaleString('es-CL')}.`);
   return true;
 }

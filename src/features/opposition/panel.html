@@ -1,0 +1,11 @@
+<section id="office-panel-opposition" class="hidden feature-panel space-y-3">
+  <h2 class="text-xl font-bold">Oposición y carrera política</h2>
+  <p class="text-sm">Perder abre otra forma de hacer política. Usa información pública, construye alternativas y prepara tu regreso. Desde un órgano deliberante también puedes fiscalizar. Los ejecutivos conservan la vía de gestión y todos pueden desarrollar especialidades.</p>
+  <p id="opposition-mission" class="p-3 bg-blue-50 rounded" aria-live="polite"></p>
+  <div class="flex flex-wrap gap-3"><label>Tarea <select id="opposition-kind" onchange="window.renderOpposition()" class="block border p-2 rounded"><option value="audit">Fiscalización</option><option value="alternative">Alternativa programática</option><option value="organize">Reconstrucción territorial</option><option value="specialize">Especialización</option></select></label>
+  <label>Gobierno observado <select id="opposition-target" onchange="window.renderOpposition()" class="block border p-2 rounded max-w-full"></select></label>
+  <label>Área de trabajo <select id="opposition-policy" onchange="window.renderOpposition()" class="block border p-2 rounded max-w-full"></select></label></div>
+  <p id="opposition-cost" class="text-sm"></p><button id="opposition-start" onclick="window.startOppositionTask()" class="action-primary"></button>
+  <h3 class="font-bold">Tus especialidades</h3><p class="text-sm">Cada nivel añade un punto de negociación hasta 100. Desde nivel 2 negociar con personas en esa área cuesta 6 h. El nivel 3 permite completar el objetivo de carrera de especialización.</p><p id="opposition-expertise" class="text-sm"></p>
+  <h3 class="font-bold">Informes y trabajo completado</h3><ol id="opposition-history" class="space-y-2"></ol>
+</section>

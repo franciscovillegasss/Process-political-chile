@@ -29,6 +29,9 @@ export const CAREER_GOALS = {
   reforms: { name: 'Cumplir compromisos', target: 3 },
   executive: { name: 'Llegar a la Presidencia', target: 1 },
   allies: { name: 'Construir un equipo electo', target: 3 },
+  oversight: { name: 'Oposición con propuestas', target: 3 },
+  specialist: { name: 'Especialista de trayectoria', target: 3 },
+  leadership: { name: 'Construir poder colectivo', target: 3 },
 };
 
 export function goalProgress(state) {
@@ -39,6 +42,9 @@ export function goalProgress(state) {
     reforms: (state.promises ?? []).filter(promise => promise.name === name && promise.status === 'fulfilled').length,
     executive: Number(state.player.officeId === 'presidente' || own.some(entry => entry.type === 'Elección' && entry.title.startsWith('Candidatura electa · Presidencia'))),
     allies: state.party.successfulAllies,
+    oversight: Math.min(2,state.opposition.history.filter(row=>row.owner===name && row.status==='completed' && row.kind==='audit').length) + Math.min(1,state.opposition.history.filter(row=>row.owner===name && row.status==='completed' && row.kind==='alternative').length),
+    specialist: Math.max(0,...state.opposition.specialties.filter(row=>row.name===name).map(row=>row.level)),
+    leadership: own.filter(row=>row.type==='Red política' && row.title.includes('Candidatura electa')).length,
   };
   return values[state.careerOptions.goal];
 }

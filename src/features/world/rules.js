@@ -1,3 +1,4 @@
+import { electoralMemory, personPosition } from '../electorate/legacy.js';
 import { worldCandidates as candidates, reservedRace } from './candidates.js';
 import { campaignBoost, finishNetworkElection } from '../organization/campaigns.js';
 import { retireMember } from '../organization/rules.js';
@@ -122,9 +123,12 @@ export function electionRivals(state, office) {
 export function actorScore(state, post, person) {
   const incumbent = post.holders.includes(person.id) ? 10 : 0;
   const backed = (state.party?.backed ?? []).some(row => row.id === person.id && row.year === state.year) ? 28 : 0;
-  const mood = state.society?.weights ?? [34, 40, 26];
+  const memory = electoralMemory(state, post.office==='presidente' ? 'Chile' : ['concejal','alcalde'].includes(post.office) ? post.territory : post.region, post.office==='presidente' ? 'Chile' : post.region, person.party);
+  const mood = (state.society?.weights ?? [34,40,26]).map((value,index)=>value+memory.groups[index]);
+  const position = personPosition(state,person);
+  const durableFit = Math.max(-4.5, Math.min(4.5, (memory.economy*position.economy + memory.authority*position.authority)*5));
   const partisan = [mood[0], mood[1] * 0.7, mood[2], mood[1] * 0.6][['ofic', 'cv', 'rep', 'cent'].indexOf(partyBloc(person.party))];
-  return Math.max(1, (state.electoralRules?.compulsory ? 1 : person.strategy === 'territory' ? 1.12 : person.strategy === 'media' ? 0.94 : 1) * (person.skill + ((person.approval ?? 50) - 50) * 0.3 + incumbent + backed + campaignBoost(state, person, post) + partisan + person.victories * 3 + hash(`${state.year}/${post.key}/${person.id}`) % 35));
+  return Math.max(1, (state.electoralRules?.compulsory ? 1 : person.strategy === 'territory' ? 1.12 : person.strategy === 'media' ? 0.94 : 1) * (person.skill + ((person.approval ?? 50) - 50) * 0.3 + incumbent + backed + campaignBoost(state, person, post) + partisan + durableFit + person.victories * 3 + hash(`${state.year}/${post.key}/${person.id}`) % 35) * memory.multiplier);
 }
 
 function assignWinners(state, post, winners) {

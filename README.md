@@ -106,10 +106,34 @@ El fondo común recibe aportes explícitos de tesorería, con techo de $50.000.0
 
 Al cambiar de partido, el dinero permanece en la organización anterior y se termina la dirección y la red. Los retiros generacionales cierran el vínculo y sus planes: el reemplazo no hereda la mentoría. El historial conserva hasta 40 candidaturas y 32 decisiones. Las reglas están separadas de acciones, vista y validación en `src/features/organization/`; la selección de candidatos del mundo está en `src/features/world/candidates.js`.
 
+## Negociación personal, oposición y efectos de largo plazo
+
+En **Cargo → Situación del cargo**, un expediente permite negociar con referentes reales de la cámara o del órgano territorial. Se elige una persona y una enmienda; el juego anticipa su condición y los costos. Un pragmático busca viabilidad; un leal exige compromisos verificables; un competitivo prioriza su territorio; un doctrinario puede rechazar una propuesta distante aunque exista buena relación. El acuerdo moviliza solo una parte de la bancada. No equivale a controlar sus escaños completos y deja de aportar votos si cambia el interlocutor o su generación.
+
+Las enmiendas alteran el proyecto: gradualidad reduce el alcance al 75 %, prioridad regional lo reduce al 80 % y dirige el 35 % de la cobertura nacional a las regiones pactadas, ampliar beneficiarios añade cobertura y costo, y evaluación conserva alcance con mayor plazo. Los cambios se acumulan una sola vez por tipo. Modificar el texto en la cámara revisora obliga a aprobar nuevamente origen y revisión. Los acuerdos generales por bancada siguen disponibles. Las promesas de una propuesta de alcance reducido registran cumplimiento parcial y una reputación menor que el cumplimiento completo.
+
+**Cargo → Resultados y huella electoral** sigue inversiones financiadas, entregas y beneficios posteriores. El costo público se compromete al iniciar la ejecución; los ahorros y la campaña permanecen separados. La entrega financiada continúa si termina el mandato o cambia el personaje. El registro conserva la autoría y la gestión sucesora puede compartir parte de la visibilidad. Una reforma electoral financiada también conserva su ejecución y su efecto normativo después de dejar Presidencia. Los expedientes que ya estaban ejecutándose antes de esta actualización conservan su circuito anterior.
+
+Las políticas tienen consecuencias por área, con costo de oportunidad visible para grupos distintos. Los beneficios adicionales tardan entre 13 y 52 semanas después de la entrega. Educación necesita un año; cuando el alcance es nacional reduce el desempleo hasta 0,12 puntos y aumenta el crecimiento hasta 0,08 puntos por inversión, multiplicados por el alcance aprobado. Salud y economía también pueden mejorar crecimiento; vivienda y transporte pueden reducir desempleo. Los resultados locales mejoran cobertura territorial. Son relaciones acotadas del modelo de juego, no un modelo macroeconómico real ni una simulación de deuda pública.
+
+La agenda continúa mostrando urgencias. La huella electoral evoluciona por separado: preferencias económicas y de autoridad, confianza, balance de grupos y reconocimiento partidario. Requiere resultados o comunicación sostenida durante al menos tres semanas de un trimestre; un anuncio aislado no cambia las preferencias permanentes. La persuasión tiene límite trimestral y los efectos acumulados tienen techo y renovación generacional gradual. La huella entra en afinidad, recepción, participación y elecciones de otras figuras; conserva diferencias entre comunas, regiones y país. Las campañas financiadas de tu organización también aportan señales. La recepción adicional por trayectoria partidaria tiene un máximo de 6 %.
+
+En **Cargo → Oposición y carrera**, una derrota o un cargo deliberante permite fiscalizar al gobierno local, regional o nacional, presentar alternativas basadas en un informe del último año y reconstruir la red vecinal. Una tarea tarda entre dos y cuatro semanas y cada tipo tiene trece semanas de separación. Los informes describen cobertura y recursos observados al abrir el expediente; no inventan corrupción ni ejecutan políticas sin aprobación o presupuesto. Reconstrucción entrega vínculos y voluntarios; las alternativas añaden influencia y reconocimiento. Los ejecutivos conservan su despacho y también pueden especializarse.
+
+Cada especialidad admite tres niveles, consume horas y PP, aumenta negociación hasta 100 y reduce a 6 h la negociación personal del área desde nivel 2. Hay objetivos de oposición con informes y alternativa, especialización y construcción de poder colectivo, además de los anteriores. La sucesión conserva los registros, pero las tareas pendientes del personaje anterior se cierran sin regalar sus recompensas al heredero.
+
+El malestar político tiene causas visibles: abandono, distancia programática, promesas sin cumplir y rivalidad. La mentoría lo reduce. Una figura competitiva con cargo puede disputar la dirección después de una advertencia previa. Hay cuatro semanas para pactar una renovación anticipada o competir con apoyos visibles; el silencio resuelve la votación una sola vez. Perder pausa las asignaciones y cierra el acceso a la dirección durante 52 semanas. El retiro de la figura cierra su disputa y el reemplazo no la hereda.
+
+Las pruebas de estos procesos están junto a sus reglas y en `e2e/public-life.mjs`. Hay una simulación adicional de 83 años con inversiones, cambios de mandato, especialidades y efectos diferidos, con comprobación del guardado y tamaño acotado.
+
 ## Dónde buscar un fallo
 
 | Síntoma | Empieza aquí | Prueba puntual |
 |---|---|---|
+| Negociación con personas y texto de una ley | `src/features/career/negotiation.js`, `negotiation-view.js` y `governance-rules.js` | `node --test src/features/career/negotiation.test.js` |
+| Resultados diferidos, inversiones o huella electoral | `src/features/policy-effects/` y `src/features/electorate/legacy.js` | `node --test src/features/policy-effects/rules.test.js` |
+| Oposición, informes o especialización | `src/features/opposition/` | `node --test src/features/opposition/rules.test.js` |
+| Malestar, personalidad y disputas internas | `src/features/world/personality.js` y `src/features/organization/relations.js` | `node --test src/features/organization/relations.test.js` |
 | Protegidos, dirección, candidaturas aliadas o presupuesto común | `src/features/organization/` · `rules.js`, `campaigns.js`, `weekly.js`, `actions.js`, `view.js` y `save.js` | `node --test src/features/organization/rules.test.js` · `node e2e/organization.mjs` |
 | Creación, territorio o programa | `src/features/character/` · `identity.js`, `territory.js`, `platform.js` y sus vistas | Los casos de creación están en `e2e/career.mjs`. |
 | Campaña, finanzas, sondeos o voluntarios | `src/features/campaign/` · `actions.js`, `rules.js` y `views/` para cada pestaña | `node --test src/features/campaign/rules.test.js` |
@@ -145,6 +169,6 @@ Para investigar un aviso, busca su texto con `rg -n "texto del aviso" src` y abr
 
 - `npm run check` ejecuta las pruebas de Node y la compilación.
 - `npx playwright install chromium` instala el navegador para `npm run test:e2e`.
-- Las pruebas de navegador separan la carrera base (`e2e/career.mjs`), los sistemas conectados (`e2e/dynamics.mjs`), los recorridos de uso (`e2e/usability.mjs`) , el noticiero (`e2e/newsroom.mjs`) y la programación con finanzas (`e2e/campaign-planning.mjs`). Incluyen tres carreras de 82 años, una con puntos de recuperación RM, los siete cargos, servicios, promesas, encuestas, recuentos, respaldo interno, coaliciones, prioridades, acontecimientos, límites de delegación y sucesión.
+- Las pruebas de navegador separan la carrera base (`e2e/career.mjs`), los sistemas conectados (`e2e/dynamics.mjs`), los recorridos de uso (`e2e/usability.mjs`) , el noticiero (`e2e/newsroom.mjs`) la programación con finanzas (`e2e/campaign-planning.mjs`), la organización (`e2e/organization.mjs`) y la vida pública (`e2e/public-life.mjs`). Incluyen tres carreras de 82 años, una con puntos de recuperación RM, los siete cargos, servicios, promesas, encuestas, recuentos, respaldo interno, coaliciones, prioridades, acontecimientos, límites de delegación y sucesión.
 
 [Auditoría y prioridades de jugabilidad](docs/gameplay-audit.md)

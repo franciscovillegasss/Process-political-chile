@@ -166,7 +166,9 @@
       </div>
 
       <!-- Subpestañas para Cargo -->
-      <div id="subtabs-office" class="hidden flex items-center gap-1">
+      <div id="subtabs-office" class="hidden flex flex-wrap items-center gap-1">
+        <button id="opposition-tab" class="subfolder-tab px-3 py-0.5 rounded text-[11px] font-bold" onclick="window.openOpposition()">Oposición y carrera</button>
+        <button class="subfolder-tab px-3 py-0.5 rounded text-[11px] font-bold" onclick="window.switchSubpanel('office', 'legacy', this)">Resultados y huella electoral</button>
         <button class="subfolder-tab active px-3 py-0.5 rounded text-[11px] font-bold cursor-pointer" onclick="window.switchSubpanel('office', 'overview', this)">🏛️ Situación del Cargo & Gestión</button>
         <button class="subfolder-tab px-3 py-0.5 rounded text-[11px] font-bold cursor-pointer" onclick="window.switchSubpanel('office', 'lobby', this)">🤝 Lobby y Relaciones Institucionales</button>
         <button class="subfolder-tab px-3 py-0.5 rounded text-[11px] font-bold cursor-pointer" onclick="window.switchSubpanel('office', 'bills', this)">📜 Proyectos Promulgados</button>

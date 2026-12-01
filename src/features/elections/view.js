@@ -37,6 +37,7 @@ function renderRunoff() {
 
 function renderLocalElection() {
   const { localElection, localManagement, year, week, player } = GAME_STATE;
+  element('post-defeat').classList.toggle('hidden', !GAME_STATE.campaignHistory.some(row=>row.name===player.name && row.year===localElection?.year && row.won===false));
   element('replay-broadcast').classList.toggle('hidden', !GAME_STATE.lastBroadcast);
   const votingWeek = electionWeek(year);
   const cycle = cycleOffices(year, player.region).filter(([id]) => profileAllows(GAME_STATE.profile, player.region, id));

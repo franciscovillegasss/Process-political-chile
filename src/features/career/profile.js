@@ -22,6 +22,8 @@ function retire() {
   GAME_STATE.volunteers = next.volunteers;
   GAME_STATE.party.influence = next.influence;
   GAME_STATE.organization.directorUntil = 0;
+  GAME_STATE.organization.challenge = null;
+  GAME_STATE.organization.lockedUntil = 0;
   for (const member of GAME_STATE.organization.members) member.loyalty = Math.round(member.loyalty * next.relations);
   GAME_STATE.party.loyalty = 50;
   GAME_STATE.party.backed = [];

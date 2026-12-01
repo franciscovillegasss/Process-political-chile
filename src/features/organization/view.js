@@ -1,3 +1,4 @@
+import { challengeScore } from './relations.js';
 import { GAME_STATE } from '../../app/state.js';
 import { element, clp } from '../../shared/dom.js';
 import { ensureWorld } from '../world/rules.js';
@@ -37,6 +38,16 @@ export function renderOrganization() {
   const scoutReason = state.localElection?.pendingSummary ? 'Confirma el recuento antes de incorporar figuras.' : members.length >= memberLimit(state) ? 'Tu red alcanzó su capacidad actual. La dirección electoral permite ampliar hasta ocho.'
     : now - org.lastScout < 13 ? `Puedes buscar otro perfil en ${13 - (now - org.lastScout)} semanas.` : resourceReason(state.player, { hours: 12, funds: 150_000, points: 2 });
   element('network-scout').disabled = Boolean(scoutReason); element('network-scout').dataset.unavailable = scoutReason;
+  const challenge = org.challenge;
+  element('network-conflict').classList.toggle('hidden', !challenge);
+  if (challenge) {
+    const person = state.world.people[challenge.person];
+    const score = challengeScore(state, person);
+    element('network-conflict-detail').textContent = `${person.name}: ${challenge.reason}. Respaldo previsto: tú ${score.player.toFixed(1)}, rival ${score.rival.toFixed(1)}. Decide antes de ${challenge.deadline-now} semanas; si no respondes, se celebra la disputa con estos apoyos.`;
+    for (const [id,cost] of [['network-contest',{hours:12,points:3}],['network-concede',{hours:8,points:5}]]) {
+      const reason=resourceReason(state.player,cost);element(id).disabled=Boolean(reason);element(id).dataset.unavailable=reason;
+    }
+  }
   renderRecruitment(state);
   element('network-members').replaceChildren(...members.map(member => memberCard(state, member)));
   if (!members.length) element('network-members').textContent = 'Tu red comienza con una invitación. Busca un perfil joven o incorpora a una figura del directorio.';
@@ -55,7 +66,8 @@ function renderRecruitment(state) {
   const previous = select.value;
   const people = Object.values(state.world.people).filter(person => person.region === state.player.region && state.year - person.born < 73 &&
     !currentMembers(state).some(member => member.person === person.id))
-    .sort((a, b) => Number(Boolean(recruitmentReason(state, a))) - Number(Boolean(recruitmentReason(state, b))) || a.skill - b.skill).slice(0, 100);
+    .map(person=>({person,blocked:Boolean(recruitmentReason(state,person))}))
+    .sort((a,b)=>Number(a.blocked)-Number(b.blocked) || a.person.skill-b.person.skill).slice(0,100).map(row=>row.person);
   select.replaceChildren(...people.map(person => new Option(`${person.name} · ${person.party} · ${state.year - person.born} años · ${person.office ? OFFICES[person.office].name : 'sin cargo'}`, person.id)));
   if (people.some(person => person.id === previous)) select.value = previous;
   const update = () => {
@@ -74,6 +86,7 @@ function memberCard(state, member) {
     text('p', `Preparación ${person.skill}/100 · lealtad ${member.loyalty}/100 · relación ${person.relation}/100 · afinidad ${(politicalAffinity(state, person) * 100).toFixed(0)} %`),
     text('p', `${STRATEGY_LABELS[person.strategy]}. La mentoría refuerza preparación y confianza; el abandono y la distancia política desgastan la lealtad.`));
   const remaining = 4 - (organizationWeek(state) - member.lastMentored);
+  if (person.dynamics) card.append(text('p', `Malestar ${person.dynamics.grievance}/100 · ${person.dynamics.reason}${member.warning ? ' Señal de tensión registrada; la mentoría puede reconstruir confianza.' : ''}`));
   card.append(button('Preparar y acompañar (8 h · 1 PP)', remaining > 0 ? `Disponible en ${remaining} semanas.` : resourceReason(state.player, { hours: 8, points: 1 }), () => window.mentorPolitician(person.id)));
   const race = state.organization.races.find(row => row.person === person.id && row.generation === person.generation && row.year === state.year && row.status === 'active');
   if (race) {

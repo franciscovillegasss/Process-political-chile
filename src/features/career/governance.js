@@ -1,3 +1,7 @@
+import { renderPersonalNegotiation } from './negotiation-view.js';
+import { personDealReason, acceptPersonDeal, AMENDMENTS } from './negotiation.js';
+import { politicalFriction } from '../world/personality.js';
+import { expertiseLevel } from '../opposition/rules.js';
 import { programmeIds } from '../programme/rules.js';
 import { renderLegislativeHistory } from '../congress/chambers.js';
 import { GAME_STATE, pay } from '../../app/state.js';
@@ -38,10 +42,29 @@ export function negotiateGovernment() {
     return warn('Selecciona una bancada sin acuerdo en un expediente pendiente.');
   }
   if (!pay({ hours: 8 })) return;
+  const revised = project.status === 'review';
   project.agreements.push(bloc.id);
+  if (revised) { project.status='proposal'; project.approvals=[]; project.lastVote=''; }
   updatePromises(GAME_STATE, project, 'progress');
   recordCareer(GAME_STATE, 'Negociación', `${bloc.name} · ${bloc.concession}.`);
-  reportCampaign('Acuerdo negociado', `${bloc.concession}. Revisa los votos y el costo actualizado antes de votar.`);
+  reportCampaign('Acuerdo negociado', `${bloc.concession}. ${revised ? 'El texto cambió: vuelve a aprobar la cámara de origen y luego la revisora.' : 'Revisa los votos y el costo actualizado antes de votar.'}`);
+}
+
+export function negotiateWithPerson() {
+  const project = GAME_STATE.mandate?.project;
+  const person = GAME_STATE.world?.people[element('gov-person').value];
+  const amendment = element('gov-amendment').value;
+  const reason = personDealReason(GAME_STATE, project, person, amendment);
+  if (reason) return warn(reason);
+  const extra = (project.personDeals ?? []).some(deal => deal.amendment === amendment) ? 0 : AMENDMENTS[amendment].cost;
+  if (projectTerms(project).cost + extra > GAME_STATE.mandate.budget) return warn('La modificación supera el presupuesto público. Negocia otra condición o espera una asignación.');
+  const hours = expertiseLevel(GAME_STATE, project.issue) >= 2 ? 6 : 8;
+  if (!pay({ hours })) return;
+  const revised = project.status === 'review' && !(project.personDeals ?? []).some(deal=>deal.amendment===amendment);
+  acceptPersonDeal(GAME_STATE, project, person, amendment);
+  updatePromises(GAME_STATE, project, 'progress');
+  recordCareer(GAME_STATE, 'Negociación', `${person.name}: ${AMENDMENTS[amendment].name}. ${revised ? 'El texto vuelve a la cámara de origen.' : 'Acuerdo incorporado al expediente.'}`);
+  reportCampaign('Modificación acordada', `${AMENDMENTS[amendment].detail} ${revised ? 'Debes aprobar nuevamente la cámara de origen y luego la revisora.' : 'Compara los votos previstos: el apoyo personal es parcial.'}`);
 }
 
 export function voteGovernment() {
@@ -93,6 +116,10 @@ export function withdrawGovernment() {
   const project = GAME_STATE.mandate?.project;
   if (!project?.government || !['proposal', 'review'].includes(project.status)) return warn('Solo puedes retirar un expediente que siga en debate.');
   updatePromises(GAME_STATE, project, 'pending');
+  for (const deal of project.personDeals ?? []) {
+    const person = GAME_STATE.world?.people[deal.person];
+    if (person?.generation === deal.generation) politicalFriction(person, 10, `Se retiró ${project.name} después de acordar una modificación.`);
+  }
   GAME_STATE.mandate.project = null;
   recordCareer(GAME_STATE, 'Proyecto', `Retiró ${project.name} antes de comprometer recursos.`);
   reportCampaign('Expediente retirado', 'Puedes presentar una propuesta diferente.');
@@ -107,7 +134,7 @@ export function financePublicService() {
 }
 
 const promiseLabels = { pending: 'Pendiente', progress: 'En trámite', blocked: 'Bloqueada en votación',
-  fulfilled: 'Cumplida', unfulfilled: 'Sin cumplir al cerrar el mandato', 'blocked-final': 'Cerrada con bloqueo registrado' };
+  partial: 'Cumplida parcialmente', fulfilled: 'Cumplida', unfulfilled: 'Sin cumplir al cerrar el mandato', 'blocked-final': 'Cerrada con bloqueo registrado' };
 
 function fillSelect(id, entries) {
   const select = element(id);
@@ -117,6 +144,7 @@ function fillSelect(id, entries) {
 }
 
 export function renderGovernance() {
+  renderPersonalNegotiation();
   const { player, mandate } = GAME_STATE;
   const project = mandate?.project;
   const modern = Boolean(mandate && !usesMunicipalCircuit(GAME_STATE) && (!project || project.government));
@@ -127,7 +155,7 @@ export function renderGovernance() {
   element('promise-list').replaceChildren(...promises.map(promise => {
     const row = document.createElement('li');
     const policy = POLICIES_CATALOG.find(item => item.id === promise.policyId);
-    row.textContent = `${promise.year} · ${promise.objective ?? policy.name} · ${promiseLabels[promise.status]}`;
+    row.textContent = `${promise.year} · ${promise.objective ?? policy.name} · ${promiseLabels[promise.status]}${promise.fulfillment !== undefined ? ` · ${(promise.fulfillment * 100).toFixed(0)} % del alcance` : ''}`;
     return row;
   }));
   if (!mandate) return;
@@ -164,7 +192,7 @@ export function renderGovernance() {
   element('gov-implement').disabled = project?.status !== 'authorized';
   const vote = project ? governmentVote(GAME_STATE, project) : null;
   element('government-votes').textContent = vote
-    ? `${vote.body} · ${vote.yes}/${vote.total} votos previstos · mayoría ${vote.required}. ${vote.votes.map(bloc => `${bloc.name} ${bloc.seats} ${bloc.yes ? 'a favor' : 'en contra'}`).join(' · ')}`
+    ? `${vote.body} · ${vote.yes}/${vote.total} votos previstos · mayoría ${vote.required}. ${vote.votes.map(bloc => `${bloc.name} ${bloc.yesSeats}/${bloc.seats} a favor`).join(' · ')}`
     : 'Los votos dependen de las bancadas, la orientación de la propuesta y las concesiones. Las leyes pasan por ambas cámaras.';
   const terms = project ? projectTerms(project) : null;
   const stages = { proposal: 'Debate de origen', review: 'Cámara revisora', authorized: 'Autorizado, ejecución pendiente', executing: 'En ejecución' };

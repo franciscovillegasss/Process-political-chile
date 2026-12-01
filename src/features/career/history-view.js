@@ -36,7 +36,7 @@ export function renderHistory(state) {
   const filter = element('history-filter').value;
   const matches = row => filter === 'all' || (filter === 'campaign' ? ['Candidatura','Primera vuelta','Elección','Contienda','Elección pendiente'].includes(row.type)
     : filter === 'management' ? ['Gestión','Proyecto','Proyecto municipal','Ejecución','Votación','Acuerdo del concejo','Reforma electoral'].includes(row.type)
-      : ['Partido','Partido propio','Coalición','Sucesión','Retiro','Domicilio','Red política'].includes(row.type));
+      : ['Partido','Partido propio','Coalición','Sucesión','Retiro','Domicilio','Red política','Oposición','Especialidad'].includes(row.type));
   element('career-timeline').replaceChildren(...entries.filter(matches).map(entry => {
     const row = document.createElement('li'); row.className = 'history-entry';
     const when = document.createElement('span'); when.className = 'text-xs text-slate-500'; when.textContent = `${entry.date} · ${entry.name}`;

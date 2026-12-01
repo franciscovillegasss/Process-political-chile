@@ -1,3 +1,9 @@
+import { startOppositionTask } from './features/opposition/actions.js';
+import { renderOpposition } from './features/opposition/view.js';
+import { renderPersonalNegotiation } from './features/career/negotiation-view.js';
+import { negotiateWithPerson } from './features/career/governance.js';
+import { respondLeadership } from './features/organization/actions.js';
+import { openOpposition } from './ui/navigation.js';
 import { recruitPolitician, scoutPolitician, claimPartyDirection, fundOrganization, mentorPolitician, nominateProtege, configureProtegeCampaign, configureOrganizationLimit, pushProtegeCampaign, cancelProtegeCampaign } from './features/organization/actions.js';
 import { openOrganization } from './ui/navigation.js';
 import { earnPersonalIncome, setPersonalWork } from './features/campaign/income-actions.js';
@@ -41,6 +47,7 @@ import './ui/styles.css';
 import './ui/shell.css';
 
 Object.assign(window, {
+  startOppositionTask, renderOpposition, openOpposition, renderPersonalNegotiation, negotiateWithPerson, respondLeadership,
   recruitPolitician, scoutPolitician, claimPartyDirection, fundOrganization, mentorPolitician, nominateProtege, configureProtegeCampaign, configureOrganizationLimit, pushProtegeCampaign, cancelProtegeCampaign, openOrganization,
   recruitSelectedPolitician: () => recruitPolitician(document.getElementById('network-recruit-person').value),
   workOnOrganization: partyMeeting,

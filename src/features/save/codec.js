@@ -1,3 +1,5 @@
+import { validatePolicyEffects, validateElectoralLegacy } from '../policy-effects/save.js';
+import { validateOpposition } from '../opposition/save.js';
 import { validateOrganization } from '../organization/save.js';
 import { recordCampaignHistory, recoverCampaignHistory, validateCampaignHistory } from '../career/campaign-history.js';
 import { validateFinance } from '../campaign/ledger.js';
@@ -138,7 +140,7 @@ export function decodeSave(raw) {
   if (player.platformPolicies.length && (player.platformPolicies.length > 18 || new Set(player.platformPolicies).size !== player.platformPolicies.length ||
       !player.platformPolicies.every(id => POLICIES_CATALOG.some(policy => policy.id === id)) || !player.corePolicies.every(id => player.platformPolicies.includes(id)))) throw new Error('Programa amplio inválido');
   if (!['territorial', 'technical', 'organizer'].includes(next.careerOptions.successorStyle) ||
-      !['local', 'reforms', 'executive', 'allies'].includes(next.careerOptions.goal) ||
+      !['local', 'reforms', 'executive', 'allies', 'oversight', 'specialist', 'leadership'].includes(next.careerOptions.goal) ||
       !next.careerOptions.achieved.every(key => typeof key === 'string') || next.metricsHistory.length > 104 ||
       !next.metricsHistory.every(row => Number.isInteger(row?.year) && row.year <= next.year && Number.isInteger(row.week) && row.week >= 1 && row.week <= 52 &&
         ['inflation', 'gdpGrowth', 'unemployment', 'victimizationRate'].every(key => Number.isFinite(row[key])))) throw new Error('Trayectoria o métricas inválidas');
@@ -165,5 +167,8 @@ export function decodeSave(raw) {
   validateEvents(next);
   validateParty(next);
   validateGovernance(next);
+  validatePolicyEffects(next);
+  validateElectoralLegacy(next);
+  validateOpposition(next);
   return next;
 }

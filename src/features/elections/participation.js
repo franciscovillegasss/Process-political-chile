@@ -6,7 +6,7 @@ export function participation(election, player, climate) {
   const compulsory = climate?.compulsory ?? false;
   const motivation = election.motivation ?? 40;
   const tension = climate?.tension ?? 35;
-  const rate = clamp((compulsory ? 0.9 : 0.55) + (motivation - 40) * 0.0008 - Math.max(0, tension - 50) * 0.001, 0.38, 0.96);
+  const rate = clamp((compulsory ? 0.9 : 0.55) + (motivation - 40) * 0.0008 - Math.max(0, tension - 50) * 0.001 + (climate?.civicTrust ?? 0) * 0.001, 0.38, 0.96);
   const intensity = compulsory ? 0.08 : 0.38;
   return { rate, playerFactor: 1 + (motivation - 40) / 60 * intensity,
     rivalFactor: slot => {

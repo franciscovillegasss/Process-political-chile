@@ -1,3 +1,5 @@
+import { resolveLeadership } from './relations.js';
+import { politicalFriction } from '../world/personality.js';
 import { GAME_STATE, pay } from '../../app/state.js';
 import { ensureWorld } from '../world/rules.js';
 import { createPerson, remember } from '../world/people.js';
@@ -81,6 +83,7 @@ export function mentorPolitician(id) {
   if (now - member.lastMentored < 4) return warn(`Podrás acompañar su preparación en ${4 - (now - member.lastMentored)} semanas.`);
   if (!pay({ hours: 8, points: 1 })) return;
   const person = memberPerson(GAME_STATE, member);
+  politicalFriction(person, -15, 'La mentoría atendió el malestar y reconstruyó el vínculo.');
   person.skill = Math.max(person.skill, Math.min(90, person.skill + 3)); person.relation = Math.min(100, person.relation + 6);
   member.loyalty = Math.min(100, member.loyalty + 5); member.lastMentored = now;
   remember(person, GAME_STATE.year, `Preparación política junto a ${GAME_STATE.player.name}`);
@@ -138,4 +141,13 @@ export function cancelProtegeCampaign(id) {
   if (!race || !activeDirector(GAME_STATE) || GAME_STATE.week >= electionWeek(GAME_STATE.year)) return warn('Solo la dirección puede retirar una candidatura antes del escrutinio.');
   cancelNomination(GAME_STATE, race);
   reportCampaign('Candidatura retirada', 'El plan deja de gastar y la figura vuelve a decidir su carrera de forma autónoma. El costo de inscripción no se reembolsa.');
+}
+
+export function respondLeadership(choice) {
+  prepare();
+  if (!['contest','concede'].includes(choice) || !GAME_STATE.organization.challenge) return warn('No hay una disputa de liderazgo pendiente.');
+  if (!pay(choice === 'contest' ? { hours: 12, points: 3 } : { hours: 8, points: 5 })) return;
+  const detail = resolveLeadership(GAME_STATE, choice);
+  recordCareer(GAME_STATE, 'Partido', detail);
+  reportCampaign('Decisión interna', detail);
 }

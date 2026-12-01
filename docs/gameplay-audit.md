@@ -28,3 +28,9 @@ Las reglas electorales se separaron en ciclo, asignación, campo y conteo. Las v
 | Media | **La sucesión conserva recursos y parte de la red con una fórmula común.** La persona sucesora hereda buena parte del perfil político. | Permitir elegir entre perfiles con atributos y apoyos distintos y mostrar qué parte del legado conservará cada uno. Revisar `features/career/profile.js`. |
 
 La simulación usa reglas y calendarios propios. Esta auditoría evalúa la experiencia y la coherencia interna del juego. La prioridad de diseño es que las decisiones de gestión, el territorio y las alianzas tengan efectos diferenciados y comprobables antes de añadir más pantallas.
+
+## Ampliación de vida pública
+
+Los puntos 4 a 8 de la propuesta inspirada en The Political Process se integraron en cinco procesos: acuerdos personales que modifican el texto y los votos, inversiones financiadas con resultados diferidos, personalidad y tensiones con antecedentes, tareas de oposición y especialización, y huella electoral territorial. El recorrido jugable, costos, límites, persistencia y archivos de revisión están descritos en README. Las negociaciones generales y las partidas anteriores conservan su compatibilidad.
+
+El alcance es deliberadamente acotado: los referentes parlamentarios movilizan una parte simulada de su bancada; no existe una comisión legislativa completa ni un sistema de deuda. Los informes de oposición usan datos del mundo del juego. La transformación electoral es gradual y limitada, con pruebas de aislamiento territorial y persistencia entre generaciones.

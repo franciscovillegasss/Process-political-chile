@@ -1,3 +1,4 @@
+import { PERSONALITIES } from './personality.js';
 import { hash, clamp } from '../../shared/random.js';
 import { syntheticParty } from '../elections/ballot.js';
 
@@ -11,7 +12,7 @@ export function createPerson(pool, slot, year, generation = 1) {
   return { id: `${pool}/${slot}`, pool, slot, generation,
     name: `${FIRST[seed % FIRST.length]} ${LAST[(seed >>> 5) % LAST.length]} ${LAST[(seed >>> 11) % LAST.length]}`,
     party: slot % 16 === 12 ? 'PPD' : slot % 16 === 15 ? 'PDG' : syntheticParty(Math.floor(slot / 3) % 4, slot % 3), born: year - 35 - seed % 25,
-    skill: 40 + seed % 41, strategy: STRATEGIES[seed % 3], personality: ['Pragmático', 'Leal', 'Competitivo'][seed % 3],
+    skill: 40 + seed % 41, strategy: STRATEGIES[seed % 3], personality: seed % 7 === 0 ? 'Doctrinario' : PERSONALITIES[seed % 3],
     approval: 50, lastPolicy: '', relation: 0, lastMeeting: -100, victories: 0, office: '', history: [] };
 }
 

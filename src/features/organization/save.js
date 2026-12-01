@@ -7,7 +7,7 @@ export function validateOrganization(state) {
   const now = organizationWeek(state);
   const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
   if ((org.affiliation && !validParty(state, org.affiliation)) || !integer(org.sequence, 0, 1000000) ||
-      !integer(org.directorUntil, 0, now + 208) || !integer(org.balance, 0, 50000000) || !integer(org.weeklyLimit, 0, 5000000) ||
+      !integer(org.lockedUntil, 0, now + 52) || !integer(org.directorUntil, 0, now + 208) || !integer(org.balance, 0, 50000000) || !integer(org.weeklyLimit, 0, 5000000) ||
       !integer(org.lastTick, -1, now) || !integer(org.lastScout, -100, now) || !integer(org.wins, 0, 100000) || !integer(org.losses, 0, 100000) ||
       typeof org.report !== 'string' || org.members.length > 8 || org.races.length > 40 || org.log.length > 32 ||
       (!org.affiliation && (org.members.length || org.balance || org.directorUntil)) ||
@@ -16,8 +16,11 @@ export function validateOrganization(state) {
     const person = state.world?.people[member?.person];
     return person && integer(member.generation, 1, person.generation) && ['active','retired'].includes(member.status) &&
       (member.status !== 'active' || member.generation === person.generation) &&
-      integer(member.joined, 0, now) && integer(member.loyalty, 0, 100) && integer(member.lastMentored, -100, now) && integer(member.lastPush, -100, now);
+      (member.warning === undefined || integer(member.warning,0,now)) && integer(member.joined, 0, now) && integer(member.loyalty, 0, 100) && integer(member.lastMentored, -100, now) && integer(member.lastPush, -100, now);
   })) throw new Error('Red de protegidos inválida');
+  const challenge = org.challenge;
+  if (challenge && (!integer(challenge.opened,0,now) || challenge.deadline !== challenge.opened + 4 || typeof challenge.reason !== 'string' ||
+      state.world?.people[challenge.person]?.generation !== challenge.generation || !org.members.some(member=>member.status==='active' && member.person===challenge.person && member.generation===challenge.generation))) throw new Error('Disputa interna inválida');
   const activePeople = new Set();
   const activePosts = new Set();
   if (new Set(org.races.map(race => race?.id)).size !== org.races.length || !org.races.every(race => {

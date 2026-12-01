@@ -1,3 +1,4 @@
+import { campaignMemory } from './legacy.js';
 import { publicAgenda, policyUrgency } from './agenda.js';
 import { partyPosition, PARTY_POSITIONS } from './positions.js';
 import { programmeIds } from '../programme/rules.js';
@@ -19,11 +20,14 @@ const distance = (a, b) => (Math.abs(a.economy - b.economy) + Math.abs(a.authori
 
 function voterGroups(state) {
   const agenda = publicAgenda(state);
+  const memory = campaignMemory(state);
+  const raw = (state.society?.weights ?? agenda.weights).map((weight, index) => Math.max(5, weight + memory.groups[index]));
+  const sum = raw.reduce((a,b) => a+b, 0);
   return GROUPS.map((group, index) => ({
     ...group,
-    economy: clamp(group.economy + agenda.economy * 0.65, -2, 2),
-    authority: clamp(group.authority + agenda.authority * 0.65, -2, 2),
-    weight: (state.society?.weights ?? agenda.weights)[index] / 100,
+    economy: clamp(group.economy + agenda.economy * 0.65 + memory.economy, -2, 2),
+    authority: clamp(group.authority + agenda.authority * 0.65 + memory.authority, -2, 2),
+    weight: raw[index] / sum,
   }));
 }
 
@@ -76,11 +80,11 @@ export function campaignClimate(state) {
   const rivals = new Set((election?.rivals ?? []).map(person => person.id));
   const relationshipBoost = 1 + Math.min(0.08, Object.values(state.world?.people ?? {}).filter(person => person.office && person.relation >= 20 && !rivals.has(person.id))
     .reduce((sum, person) => sum + person.relation / 10000, 0));
-  const multiplier = clamp((0.50 + 0.66 * fit + 0.32 * partyFit - 0.29 * (1 - coherence)) * trust, 0.55, 1.24) * trackRecord * localBoost * reputation * relationshipBoost * (state.player.partyId === 'CUSTOM' ? 0.75 + Math.min(0.25, (state.party.custom?.members ?? 0) / 2400) : 1);
+  const multiplier = clamp((0.50 + 0.66 * fit + 0.32 * partyFit - 0.29 * (1 - coherence)) * trust, 0.55, 1.24) * trackRecord * localBoost * reputation * relationshipBoost * campaignMemory(state).multiplier * (state.player.partyId === 'CUSTOM' ? 0.75 + Math.min(0.25, (state.party.custom?.members ?? 0) / 2400) : 1);
   return {
-    compulsory: state.electoralRules?.compulsory ?? false, tension: state.socialTension,
+    compulsory: state.electoralRules?.compulsory ?? false, tension: state.socialTension, civicTrust: campaignMemory(state).trust,
     agenda, groups, policyResults, fit, coherence, trust, trackRecord, multiplier, position, territory, localBoost, reputation, programmeFit, relationshipBoost,
-    rivalFactors: RIVAL_PARTIES.map(id => 0.8 + 0.29 * voterFit(groups, partyPosition(id))),
+    rivalFactors: RIVAL_PARTIES.map(id => (0.8 + 0.29 * voterFit(groups, partyPosition(id))) * campaignMemory(state,id).multiplier),
   };
 }
 

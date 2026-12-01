@@ -7,8 +7,7 @@ function seed(commune) {
   return [...commune].reduce((value, char) => (value * 31 + char.codePointAt(0)) % 997, 0);
 }
 
-function recordFor(state) {
-  const commune = state.player.commune;
+function recordFor(state, commune = state.player.commune) {
   let record = state.territories?.find(entry => entry.commune === commune);
   if (!record) {
     record = { commune, projects: [], contacts: [], participation: 0, participationYear: state.year };
@@ -45,8 +44,8 @@ export function recordLocalProject(state, project) {
   }
 }
 
-export function recordLocalContact(state, id) {
-  const record = recordFor(state);
+export function recordLocalContact(state, id, commune = state.player.commune) {
+  const record = recordFor(state,commune);
   record.contacts = record.contacts.filter(contact => contact.id !== id);
   record.contacts.push({ id, year: state.year });
 }

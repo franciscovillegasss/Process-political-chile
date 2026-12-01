@@ -1,3 +1,4 @@
+import { deliverInvestment } from '../policy-effects/rules.js';
 import { POLICIES_CATALOG } from '../character/programs.js';
 import { publishBulletin } from '../newsroom/rules.js';
 import { applyElectoralReform } from '../elections/participation.js';
@@ -61,16 +62,18 @@ export function completeProject(state) {
   const benefit = project.relevant ? 5 : 3;
   player.approval = Math.min(100, player.approval + benefit);
   player.politicalPoints += 4;
+  const investment = project.investmentId && state.policyEffects.projects.find(row => row.id === project.investmentId);
+  if (investment) deliverInvestment(state, investment);
   if (project.government) {
     const terms = projectTerms(project);
-    improveService(state, project.issue, terms.impact);
+    if (!investment) improveService(state, project.issue, terms.impact);
     mandate.maintenance = (mandate.maintenance ?? 0) + terms.maintenance;
   }
   if (project.municipalId) {
-    improveService(state, project.issue, 4);
+    if (!investment) improveService(state, project.issue, 4);
     mandate.maintenance = (mandate.maintenance ?? 0) + Math.round(municipalTerms(project).cost * 0.025);
   }
-  updatePromises(state, project, 'fulfilled');
+  if (!investment) updatePromises(state, project, 'fulfilled');
   if (player.officeId === 'presidente') {
     if (project.issue === 'Seguridad') state.macroMetrics.victimizationRate = Math.max(0, state.macroMetrics.victimizationRate - 0.8);
     if (project.issue === 'Economía') state.macroMetrics.gdpGrowth += 0.2;

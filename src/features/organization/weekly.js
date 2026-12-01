@@ -1,3 +1,5 @@
+import { advanceRelationships } from './relations.js';
+import { recordCivicSignal, personPosition } from '../electorate/legacy.js';
 import { electionWeek } from '../elections/offices.js';
 import { CAMPAIGN_REACH } from '../campaign/advertising.js';
 import { recordMoney } from '../campaign/ledger.js';
@@ -9,6 +11,7 @@ export function advanceOrganization(state) {
   const now = organizationWeek(state);
   if (org.lastTick === now) return;
   org.lastTick = now;
+  advanceRelationships(state);
   const reports = [];
   if (now % 13 === 0) {
     let loyalOfficials = 0;
@@ -37,6 +40,8 @@ export function advanceOrganization(state) {
     race.spent += race.weeklyBudget;
     const gain = Math.max(1, Math.round(12 * Math.log1p(race.weeklyBudget / (100_000 * (CAMPAIGN_REACH[race.office] ?? 1)))));
     race.support = Math.min(240, race.support + gain);
+    const person = state.world.people[race.person];
+    recordCivicSignal(state, race.office === 'presidente' ? 'Chile' : ['concejal','alcalde'].includes(race.office) ? race.territory : person.region, personPosition(state, person), Math.min(1, gain/10));
     recordMoney(state, 'party', -race.weeklyBudget, `Campaña aliada: ${race.name}`);
     reports.push(`${race.name}: $${race.weeklyBudget.toLocaleString('es-CL')} · organización +${gain}.`);
   }
